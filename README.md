@@ -28,9 +28,9 @@ load [variable] [score] from storage [save data] item [score]
 
 ## Runnable sample
 
-[**Open Count Visits in TurboWarp Editor**](https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-browser-storage%2Fsamples%2Fcount-visits.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-browser-storage/samples/count-visits.sb3)
+[**Open Count Visits in TurboWarp Plus Editor**](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-browser-storage%2Fsamples%2Fcount-visits.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-browser-storage/samples/count-visits.sb3)
 
-Choose **Run without sandbox**, allow the extension, and click the green flag. `Visits` shows 1. Click again, or reload the page and click: it continues from the saved number.
+Click the green flag. `Visits` shows 1. Click again, or reload the page and click: it continues from the saved number.
 
 ## Requirements and safety
 
