@@ -28,9 +28,9 @@
 
 ## 実行できるサンプル
 
-[**TurboWarp Editor で「Count Visits」を開く**](https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-browser-storage%2Fsamples%2Fcount-visits.sb3) · [SB3 をダウンロード](https://kubohiroya.github.io/turbowarp-browser-storage/samples/count-visits.sb3)
+[**TurboWarp Plus Editor で「Count Visits」を開く**](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-browser-storage%2Fsamples%2Fcount-visits.sb3) · [SB3 をダウンロード](https://kubohiroya.github.io/turbowarp-browser-storage/samples/count-visits.sb3)
 
-**Run without sandbox** を選んで許可し、緑の旗を押すと `Visits` が 1 になります。もう一度押すか、再読み込みしてから押すと、保存した数の続きから増えます。
+緑の旗を押すと `Visits` が 1 になります。もう一度押すか、再読み込みしてから押すと、保存した数の続きから増えます。
 
 ## 動作条件と安全上の注意
 
