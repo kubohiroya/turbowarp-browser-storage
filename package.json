@@ -1,0 +1,128 @@
+{
+  "name": "@kubohiroya/turbowarp-browser-storage",
+  "version": "0.1.0",
+  "description": "TurboWarp blocks that save variables, lists and structured data through a selectable browser storage API, with direct blocks for each API.",
+  "author": {
+    "name": "Hiroya Kubo",
+    "email": "hiroya@cuc.ac.jp",
+    "url": "https://github.com/kubohiroya"
+  },
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/kubohiroya/turbowarp-browser-storage#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kubohiroya/turbowarp-browser-storage.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kubohiroya/turbowarp-browser-storage/issues"
+  },
+  "keywords": [
+    "turbowarp",
+    "scratch",
+    "extension",
+    "storage",
+    "indexeddb",
+    "localstorage",
+    "opfs",
+    "file-system-access",
+    "serialization"
+  ],
+  "type": "module",
+  "files": [
+    "assets/",
+    "dist/",
+    "docs/",
+    "src/",
+    "lib-module/",
+    "README.md",
+    "README.ja.md",
+    "LICENSE",
+    "extension-build.json",
+    "vite.config.ts",
+    "tsconfig.json",
+    "tsconfig.module.json",
+    "pnpm-workspace.yaml",
+    "samples/",
+    "scripts/build-samples.mjs",
+    "scripts/prepare-pages.mjs",
+    "scripts/verify-samples.mjs",
+    "scripts/check-distribution.ts",
+    "scripts/distribution-artifacts.ts",
+    "scripts/prepare-release.ts"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "packageManager": "pnpm@11.28.8",
+  "exports": {
+    "./*": "./*",
+    "./bundle-module": {
+      "types": "./lib-module/bundle-module.d.ts",
+      "import": "./lib-module/bundle-module.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && pnpm run build:module",
+    "build:module": "tsc -p tsconfig.module.json",
+    "lint": "eslint src tests scripts vite.config.ts eslint.config.ts",
+    "test": "vitest run",
+    "docs": "node scripts/generate-readme.ts",
+    "docs:check": "pnpm run docs && git diff --exit-code -- README.md README.ja.md docs/index.html",
+    "repo:check": "node scripts/check-repo.ts",
+    "pack:check": "npm pack --dry-run --ignore-scripts",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run docs:check && pnpm run check:dist && pnpm run check:module && pnpm run check:distribution && pnpm run repo:check && pnpm run pack:check && pnpm run samples:check",
+    "check:distribution": "node scripts/check-distribution.ts",
+    "release:archive": "node scripts/prepare-release.ts",
+    "check:module": "node scripts/check-bundle-module.ts",
+    "check:dist": "pnpm run build && node scripts/check-dist.ts",
+    "samples:build": "node scripts/build-samples.mjs",
+    "samples:check": "node scripts/build-samples.mjs --check && node --test scripts/verify-samples.mjs",
+    "pages:build": "node scripts/prepare-pages.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@kubohiroya/turbowarp-extension-manifest": "^0.10.2",
+    "@kubohiroya/vite-plugin-turbowarp-extension": "^1.0.2",
+    "@types/node": "^24.19.2",
+    "eslint": "^9.39.5",
+    "fake-indexeddb": "6.2.9",
+    "jiti": "^2.7.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.0",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  },
+  "turbowarpExtension": {
+    "resourceDeclaration": {
+      "schemaVersion": 1,
+      "resources": [
+        {
+          "type": "storage",
+          "usage": "required",
+          "purpose": {
+            "en": "Save and read project data with localStorage, sessionStorage, IndexedDB, the origin private file system, or the Cache API",
+            "ja": "localStorage・sessionStorage・IndexedDB・非公開ファイル領域（OPFS）・Cache API で作品のデータを保存し、読み出す"
+          }
+        },
+        {
+          "type": "files",
+          "usage": "conditional",
+          "condition": {
+            "en": "Only when a project runs a block that asks for a file or folder, and the user chooses one",
+            "ja": "作品がファイルやフォルダーの選択ブロックを実行し、利用者が選んだ場合のみ"
+          },
+          "purpose": {
+            "en": "Read, write, and delete files in the chosen file or folder",
+            "ja": "選ばれたファイルやフォルダーの中のファイルを読み書き・削除する"
+          }
+        }
+      ]
+    }
+  }
+}

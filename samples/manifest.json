@@ -1,0 +1,19 @@
+{
+  "baseURL": "https://kubohiroya.github.io/turbowarp-browser-storage/",
+  "extension": {
+    "id": "kubohiroyabrowserstorage",
+    "bundle": "dist/browser-storage.js",
+    "unsandboxed": true
+  },
+  "samples": [
+    {
+      "name": "count-visits",
+      "title": "Count visits across page reloads",
+      "expected": {
+        "firstRunVisits": 1,
+        "secondRunVisits": 2,
+        "saveError": ""
+      }
+    }
+  ]
+}

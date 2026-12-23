@@ -1,0 +1,1407 @@
+{
+  "extensionName": "Browser Storage",
+  "extensionNameJa": "ブラウザストレージ",
+  "sections": [
+    {
+      "id": "setup",
+      "text": "High level: choose where to save",
+      "textJa": "高レベル: 保存先の設定"
+    },
+    {
+      "id": "data",
+      "text": "High level: save and load",
+      "textJa": "高レベル: 保存と読み込み"
+    },
+    {
+      "id": "serialization",
+      "text": "High level: JSON conversion",
+      "textJa": "高レベル: JSON 変換"
+    },
+    {
+      "id": "status",
+      "text": "Status and support",
+      "textJa": "状態と対応状況"
+    },
+    {
+      "id": "web",
+      "text": "Low level: Web Storage",
+      "textJa": "低レベル: Web Storage"
+    },
+    {
+      "id": "idb",
+      "text": "Low level: IndexedDB",
+      "textJa": "低レベル: IndexedDB"
+    },
+    {
+      "id": "files",
+      "text": "Low level: files",
+      "textJa": "低レベル: ファイル"
+    },
+    {
+      "id": "pickers",
+      "text": "Low level: folders and files on this device",
+      "textJa": "低レベル: 端末のフォルダーとファイル"
+    },
+    {
+      "id": "cache",
+      "text": "Low level: Cache API",
+      "textJa": "低レベル: Cache API"
+    }
+  ],
+  "blocks": [
+    {
+      "opcode": "useIndexedDb",
+      "blockType": "COMMAND",
+      "section": "setup",
+      "text": "set up storage [STORAGE] to use IndexedDB database [DATABASE] store [STORE]",
+      "textJa": "保存先 [STORAGE] に IndexedDB のデータベース [DATABASE] ストア [STORE] を使う",
+      "description": "Defines a named storage backed by one IndexedDB object store. The database and store are created on the first save.",
+      "descriptionJa": "名前付きの保存先を、IndexedDB の1つのオブジェクトストアに割り当てます。データベースとストアは最初の保存時に作られます。",
+      "arguments": {
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        },
+        "STORE": {
+          "type": "STRING",
+          "defaultValue": "data"
+        }
+      }
+    },
+    {
+      "opcode": "useWebStorage",
+      "blockType": "COMMAND",
+      "section": "setup",
+      "text": "set up storage [STORAGE] to use [AREA] with key prefix [PREFIX]",
+      "textJa": "保存先 [STORAGE] に [AREA] をキーの接頭辞 [PREFIX] で使う",
+      "description": "Defines a named storage in localStorage or sessionStorage. Every key is stored as the prefix followed by the saved name; the prefix must not be empty.",
+      "descriptionJa": "名前付きの保存先を localStorage または sessionStorage に割り当てます。キーは「接頭辞＋保存名」になります。接頭辞は空にできません。",
+      "arguments": {
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "AREA": {
+          "type": "STRING",
+          "menu": "webAreas",
+          "defaultValue": "localStorage"
+        },
+        "PREFIX": {
+          "type": "STRING",
+          "defaultValue": "my-project:"
+        }
+      }
+    },
+    {
+      "opcode": "useFolder",
+      "blockType": "COMMAND",
+      "section": "setup",
+      "text": "set up storage [STORAGE] to use files in [ROOT] folder [PATH]",
+      "textJa": "保存先 [STORAGE] に [ROOT] のフォルダー [PATH] のファイルを使う",
+      "description": "Defines a named storage that keeps one file per saved name. ROOT is opfs for the private file system, or the name of a folder or file opened with a choose block. When ROOT is a single chosen file, that file holds one item and the saved name is not used.",
+      "descriptionJa": "保存名ごとに1ファイルを作る保存先です。ROOT は非公開領域の opfs、または選択ブロックで開いたフォルダー・ファイルの名前です。1つのファイルを選んだ場合は、そのファイルに1件だけを保存し、保存名は使いません。",
+      "arguments": {
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "opfs"
+        },
+        "PATH": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "useCache",
+      "blockType": "COMMAND",
+      "section": "setup",
+      "text": "set up storage [STORAGE] to use cache [CACHE]",
+      "textJa": "保存先 [STORAGE] にキャッシュ [CACHE] を使う",
+      "description": "Defines a named storage backed by the Cache API.",
+      "descriptionJa": "名前付きの保存先を Cache API のキャッシュに割り当てます。",
+      "arguments": {
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "CACHE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "setFormat",
+      "blockType": "COMMAND",
+      "section": "setup",
+      "text": "set format of storage [STORAGE] to [FORMAT]",
+      "textJa": "保存先 [STORAGE] の形式を [FORMAT] にする",
+      "description": "Chooses how later saves are written: compact JSON (the initial setting), indented JSON, or gzip-compressed JSON. Loading detects the format, so earlier saves stay readable.",
+      "descriptionJa": "以後の保存形式を選びます。圧縮しない JSON（初期設定）、字下げした JSON、gzip 圧縮した JSON があります。読み込み時は形式を自動判別するので、以前の保存も読めます。",
+      "arguments": {
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "FORMAT": {
+          "type": "STRING",
+          "menu": "formats",
+          "defaultValue": "json"
+        }
+      }
+    },
+    {
+      "opcode": "storageSettings",
+      "blockType": "REPORTER",
+      "section": "setup",
+      "text": "settings of storage [STORAGE] as JSON",
+      "textJa": "保存先 [STORAGE] の設定 (JSON)",
+      "description": "Returns the current settings of a named storage as JSON.",
+      "descriptionJa": "保存先の現在の設定を JSON で返します。",
+      "arguments": {
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        }
+      }
+    },
+    {
+      "opcode": "saveData",
+      "blockType": "COMMAND",
+      "section": "data",
+      "text": "save [KIND] [NAME] to storage [STORAGE] as [KEY]",
+      "textJa": "[KIND] [NAME] を保存先 [STORAGE] に [KEY] として保存する",
+      "description": "Serializes one variable, list, or named value of the Structured Data extension and writes it. A sprite-only variable is preferred over one for all sprites with the same name.",
+      "descriptionJa": "変数・リスト・構造化データ（Structured Data 拡張）を1つシリアライズして書き込みます。同名の場合は「このスプライトのみ」の変数を優先します。",
+      "arguments": {
+        "KIND": {
+          "type": "STRING",
+          "menu": "dataKinds",
+          "defaultValue": "variable"
+        },
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "score"
+        },
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "score"
+        }
+      }
+    },
+    {
+      "opcode": "loadData",
+      "blockType": "COMMAND",
+      "section": "data",
+      "text": "load [KIND] [NAME] from storage [STORAGE] item [KEY]",
+      "textJa": "[KIND] [NAME] に保存先 [STORAGE] の [KEY] を読み込む",
+      "description": "Reads and deserializes one item into an existing variable or list, or into a Structured Data name. Nothing changes when the item is missing, damaged, or was saved as a different kind.",
+      "descriptionJa": "保存した1件を読み込み、既存の変数・リスト、または構造化データへ復元します。項目がない・壊れている・種類が違う場合は何も変更しません。",
+      "arguments": {
+        "KIND": {
+          "type": "STRING",
+          "menu": "dataKinds",
+          "defaultValue": "variable"
+        },
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "score"
+        },
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "score"
+        }
+      }
+    },
+    {
+      "opcode": "saveSnapshot",
+      "blockType": "COMMAND",
+      "section": "data",
+      "text": "save all variables and lists of [SCOPE] to storage [STORAGE] as [KEY]",
+      "textJa": "[SCOPE] の全変数とリストを保存先 [STORAGE] に [KEY] として保存する",
+      "description": "Saves every variable and list in the scope as one item. Cloud variables and clones are not included.",
+      "descriptionJa": "範囲内のすべての変数とリストを1件にまとめて保存します。クラウド変数とクローンは含みません。",
+      "arguments": {
+        "SCOPE": {
+          "type": "STRING",
+          "menu": "scopes",
+          "defaultValue": "project"
+        },
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "slot 1"
+        }
+      }
+    },
+    {
+      "opcode": "loadSnapshot",
+      "blockType": "COMMAND",
+      "section": "data",
+      "text": "load all variables and lists from storage [STORAGE] item [KEY]",
+      "textJa": "保存先 [STORAGE] の [KEY] から全変数とリストを読み込む",
+      "description": "Restores a saved set by sprite and variable name. An item saved with this sprite only is restored into the sprite running the block. Entries with no matching variable are skipped and reported by the skipped entries block.",
+      "descriptionJa": "スプライト名と変数名を照合して復元します。「このスプライトのみ」で保存したものは、ブロックを実行したスプライトへ復元します。対応する変数がない項目は飛ばし、「読み飛ばした項目」ブロックで確認できます。",
+      "arguments": {
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "slot 1"
+        }
+      }
+    },
+    {
+      "opcode": "skippedEntries",
+      "blockType": "REPORTER",
+      "section": "data",
+      "text": "entries skipped by the last load as JSON",
+      "textJa": "直前の読み込みで読み飛ばした項目 (JSON)",
+      "description": "Returns the names that the last set load in this script could not match, as a JSON array.",
+      "descriptionJa": "このスクリプトで直前に行った一括読み込みで、対応する変数がなかった項目名を JSON 配列で返します。",
+      "arguments": {}
+    },
+    {
+      "opcode": "saveValue",
+      "blockType": "COMMAND",
+      "section": "data",
+      "text": "save value [VALUE] to storage [STORAGE] as [KEY]",
+      "textJa": "値 [VALUE] を保存先 [STORAGE] に [KEY] として保存する",
+      "description": "Saves one value without needing a variable.",
+      "descriptionJa": "変数を使わずに値を1つ保存します。",
+      "arguments": {
+        "VALUE": {
+          "type": "STRING",
+          "defaultValue": "hello"
+        },
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "message"
+        }
+      }
+    },
+    {
+      "opcode": "loadValue",
+      "blockType": "REPORTER",
+      "section": "data",
+      "text": "value of [KEY] in storage [STORAGE]",
+      "textJa": "保存先 [STORAGE] の [KEY] の値",
+      "description": "Returns a value saved by the save value block or from a variable. Returns empty text on failure.",
+      "descriptionJa": "「値を保存する」または変数から保存した値を返します。失敗時は空文字列です。",
+      "arguments": {
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "message"
+        },
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        }
+      }
+    },
+    {
+      "opcode": "hasItem",
+      "blockType": "BOOLEAN",
+      "section": "data",
+      "text": "[KEY] is saved in storage [STORAGE]?",
+      "textJa": "保存先 [STORAGE] に [KEY] がある",
+      "description": "Reports whether an item exists.",
+      "descriptionJa": "項目があるかどうかを返します。",
+      "arguments": {
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "score"
+        },
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        }
+      }
+    },
+    {
+      "opcode": "deleteItem",
+      "blockType": "COMMAND",
+      "section": "data",
+      "text": "delete [KEY] from storage [STORAGE]",
+      "textJa": "保存先 [STORAGE] から [KEY] を削除する",
+      "description": "Deletes one item. A missing item is not an error. A single chosen file is emptied, not removed.",
+      "descriptionJa": "項目を1つ削除します。項目がなくてもエラーになりません。選択した単独のファイルは削除せず、空にします。",
+      "arguments": {
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "score"
+        },
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        }
+      }
+    },
+    {
+      "opcode": "listItems",
+      "blockType": "REPORTER",
+      "section": "data",
+      "text": "names saved in storage [STORAGE] as JSON",
+      "textJa": "保存先 [STORAGE] にある保存名の一覧 (JSON)",
+      "description": "Returns the sorted saved names as a JSON array.",
+      "descriptionJa": "保存名を並べ替えて JSON 配列で返します。",
+      "arguments": {
+        "STORAGE": {
+          "type": "STRING",
+          "defaultValue": "save data"
+        }
+      }
+    },
+    {
+      "opcode": "serializeData",
+      "blockType": "REPORTER",
+      "section": "serialization",
+      "text": "[KIND] [NAME] as JSON",
+      "textJa": "[KIND] [NAME] の JSON",
+      "description": "Serializes a variable, list, or Structured Data name to JSON without saving it.",
+      "descriptionJa": "変数・リスト・構造化データを、保存せずに JSON へシリアライズします。",
+      "arguments": {
+        "KIND": {
+          "type": "STRING",
+          "menu": "dataKinds",
+          "defaultValue": "variable"
+        },
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "score"
+        }
+      }
+    },
+    {
+      "opcode": "deserializeData",
+      "blockType": "COMMAND",
+      "section": "serialization",
+      "text": "set [KIND] [NAME] from JSON [TEXT]",
+      "textJa": "[KIND] [NAME] を JSON [TEXT] から復元する",
+      "description": "Deserializes JSON into an existing variable or list, or into a Structured Data name.",
+      "descriptionJa": "JSON をデシリアライズし、既存の変数・リスト、または構造化データへ入れます。",
+      "arguments": {
+        "KIND": {
+          "type": "STRING",
+          "menu": "dataKinds",
+          "defaultValue": "list"
+        },
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "items"
+        },
+        "TEXT": {
+          "type": "STRING",
+          "defaultValue": "[\"apple\",\"orange\"]"
+        }
+      }
+    },
+    {
+      "opcode": "serializeSnapshot",
+      "blockType": "REPORTER",
+      "section": "serialization",
+      "text": "all variables and lists of [SCOPE] as JSON",
+      "textJa": "[SCOPE] の全変数とリストの JSON",
+      "description": "Serializes every variable and list in the scope to one JSON text.",
+      "descriptionJa": "範囲内のすべての変数とリストを1つの JSON にします。",
+      "arguments": {
+        "SCOPE": {
+          "type": "STRING",
+          "menu": "scopes",
+          "defaultValue": "project"
+        }
+      }
+    },
+    {
+      "opcode": "deserializeSnapshot",
+      "blockType": "COMMAND",
+      "section": "serialization",
+      "text": "set all variables and lists from JSON [TEXT]",
+      "textJa": "全変数とリストを JSON [TEXT] から復元する",
+      "description": "Restores the JSON made by the block above, with the same matching rules as loading a saved set.",
+      "descriptionJa": "上のブロックで作った JSON から復元します。照合の規則は一括読み込みと同じです。",
+      "arguments": {
+        "TEXT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
+    },
+    {
+      "opcode": "lastError",
+      "blockType": "REPORTER",
+      "section": "status",
+      "text": "last storage error [PART]",
+      "textJa": "直前の保存エラーの [PART]",
+      "description": "Returns the error of the most recent block of this extension in the same script, or empty text when it succeeded.",
+      "descriptionJa": "同じスクリプトで直前に実行したこの拡張のブロックのエラーを返します。成功していれば空文字列です。",
+      "arguments": {
+        "PART": {
+          "type": "STRING",
+          "menu": "errorParts",
+          "defaultValue": "code"
+        }
+      }
+    },
+    {
+      "opcode": "apiAvailable",
+      "blockType": "BOOLEAN",
+      "section": "status",
+      "text": "[API] is available?",
+      "textJa": "[API] を使える",
+      "description": "Reports whether this browser and page offer an API.",
+      "descriptionJa": "このブラウザとページで API を使えるかどうかを返します。",
+      "arguments": {
+        "API": {
+          "type": "STRING",
+          "menu": "apis",
+          "defaultValue": "indexedDB"
+        }
+      }
+    },
+    {
+      "opcode": "storageEstimate",
+      "blockType": "REPORTER",
+      "section": "status",
+      "text": "browser storage [MEASURE] in bytes",
+      "textJa": "ブラウザの保存領域の [MEASURE] (バイト)",
+      "description": "Returns the browser estimate for this site, shared by every project opened on it.",
+      "descriptionJa": "このサイト全体の推定値を返します。同じサイトで開いた全作品の合計です。",
+      "arguments": {
+        "MEASURE": {
+          "type": "STRING",
+          "menu": "measures",
+          "defaultValue": "usage"
+        }
+      }
+    },
+    {
+      "opcode": "isPersistent",
+      "blockType": "BOOLEAN",
+      "section": "status",
+      "text": "browser storage is protected from automatic deletion?",
+      "textJa": "保存領域は自動削除から保護されている",
+      "description": "Reports whether the browser has granted persistent storage.",
+      "descriptionJa": "永続ストレージが許可されているかどうかを返します。",
+      "arguments": {}
+    },
+    {
+      "opcode": "requestPersistence",
+      "blockType": "COMMAND",
+      "section": "status",
+      "text": "ask the browser to protect storage from automatic deletion",
+      "textJa": "保存領域を自動削除から保護するようブラウザに求める",
+      "description": "Requests persistent storage. The browser decides; check the result with the block above.",
+      "descriptionJa": "永続ストレージを要求します。許可はブラウザが判断するので、結果は上のブロックで確認します。",
+      "arguments": {}
+    },
+    {
+      "opcode": "webSet",
+      "blockType": "COMMAND",
+      "section": "web",
+      "text": "[AREA] set [KEY] to [VALUE]",
+      "textJa": "[AREA] の [KEY] を [VALUE] にする",
+      "description": "Calls setItem.",
+      "descriptionJa": "setItem を呼びます。",
+      "arguments": {
+        "AREA": {
+          "type": "STRING",
+          "menu": "webAreas",
+          "defaultValue": "localStorage"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "my-project:name"
+        },
+        "VALUE": {
+          "type": "STRING",
+          "defaultValue": "hello"
+        }
+      }
+    },
+    {
+      "opcode": "webGet",
+      "blockType": "REPORTER",
+      "section": "web",
+      "text": "[AREA] value of [KEY]",
+      "textJa": "[AREA] の [KEY] の値",
+      "description": "Calls getItem. Returns empty text when the key is missing.",
+      "descriptionJa": "getItem を呼びます。キーがなければ空文字列です。",
+      "arguments": {
+        "AREA": {
+          "type": "STRING",
+          "menu": "webAreas",
+          "defaultValue": "localStorage"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "my-project:name"
+        }
+      }
+    },
+    {
+      "opcode": "webHas",
+      "blockType": "BOOLEAN",
+      "section": "web",
+      "text": "[AREA] has [KEY]?",
+      "textJa": "[AREA] に [KEY] がある",
+      "description": "Reports whether a key exists.",
+      "descriptionJa": "キーがあるかどうかを返します。",
+      "arguments": {
+        "AREA": {
+          "type": "STRING",
+          "menu": "webAreas",
+          "defaultValue": "localStorage"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "my-project:name"
+        }
+      }
+    },
+    {
+      "opcode": "webRemove",
+      "blockType": "COMMAND",
+      "section": "web",
+      "text": "[AREA] remove [KEY]",
+      "textJa": "[AREA] から [KEY] を削除する",
+      "description": "Calls removeItem.",
+      "descriptionJa": "removeItem を呼びます。",
+      "arguments": {
+        "AREA": {
+          "type": "STRING",
+          "menu": "webAreas",
+          "defaultValue": "localStorage"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "my-project:name"
+        }
+      }
+    },
+    {
+      "opcode": "webKeys",
+      "blockType": "REPORTER",
+      "section": "web",
+      "text": "[AREA] keys starting with [PREFIX] as JSON",
+      "textJa": "[AREA] の [PREFIX] で始まるキーの一覧 (JSON)",
+      "description": "Returns the sorted matching keys as a JSON array.",
+      "descriptionJa": "一致するキーを並べ替えて JSON 配列で返します。",
+      "arguments": {
+        "AREA": {
+          "type": "STRING",
+          "menu": "webAreas",
+          "defaultValue": "localStorage"
+        },
+        "PREFIX": {
+          "type": "STRING",
+          "defaultValue": "my-project:"
+        }
+      }
+    },
+    {
+      "opcode": "webClear",
+      "blockType": "COMMAND",
+      "section": "web",
+      "text": "[AREA] remove all keys starting with [PREFIX]",
+      "textJa": "[AREA] から [PREFIX] で始まるキーをすべて削除する",
+      "description": "Removes the matching keys. An empty prefix is rejected, because the area also holds the settings of the editor and other projects.",
+      "descriptionJa": "一致するキーを削除します。同じ領域にエディターの設定や他の作品のデータもあるため、空の接頭辞は拒否します。",
+      "arguments": {
+        "AREA": {
+          "type": "STRING",
+          "menu": "webAreas",
+          "defaultValue": "localStorage"
+        },
+        "PREFIX": {
+          "type": "STRING",
+          "defaultValue": "my-project:"
+        }
+      }
+    },
+    {
+      "opcode": "idbCreateStore",
+      "blockType": "COMMAND",
+      "section": "idb",
+      "text": "IndexedDB create store [STORE] in database [DATABASE]",
+      "textJa": "IndexedDB データベース [DATABASE] にストア [STORE] を作る",
+      "description": "Creates the database and object store when missing, raising the database version as needed.",
+      "descriptionJa": "データベースとオブジェクトストアがなければ作ります。必要に応じてデータベースの版を上げます。",
+      "arguments": {
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        },
+        "STORE": {
+          "type": "STRING",
+          "defaultValue": "data"
+        }
+      }
+    },
+    {
+      "opcode": "idbPut",
+      "blockType": "COMMAND",
+      "section": "idb",
+      "text": "IndexedDB put [VALUE] at [KEY] in store [STORE] of [DATABASE]",
+      "textJa": "IndexedDB [DATABASE] のストア [STORE] の [KEY] に [VALUE] を入れる",
+      "description": "Writes one text, number, or Boolean. The store must exist.",
+      "descriptionJa": "文字列・数値・真偽値を1つ書き込みます。ストアが必要です。",
+      "arguments": {
+        "VALUE": {
+          "type": "STRING",
+          "defaultValue": "hello"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "key"
+        },
+        "STORE": {
+          "type": "STRING",
+          "defaultValue": "data"
+        },
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "idbGet",
+      "blockType": "REPORTER",
+      "section": "idb",
+      "text": "IndexedDB value at [KEY] in store [STORE] of [DATABASE]",
+      "textJa": "IndexedDB [DATABASE] のストア [STORE] の [KEY] の値",
+      "description": "Reads one value with its type. Returns empty text when missing; objects written by other programs are returned as JSON.",
+      "descriptionJa": "値を型ごと読み出します。なければ空文字列です。他のプログラムが書いたオブジェクトは JSON で返します。",
+      "arguments": {
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "key"
+        },
+        "STORE": {
+          "type": "STRING",
+          "defaultValue": "data"
+        },
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "idbHas",
+      "blockType": "BOOLEAN",
+      "section": "idb",
+      "text": "IndexedDB has [KEY] in store [STORE] of [DATABASE]?",
+      "textJa": "IndexedDB [DATABASE] のストア [STORE] に [KEY] がある",
+      "description": "Reports whether a key exists. Returns false for a missing database or store.",
+      "descriptionJa": "キーがあるかどうかを返します。データベースやストアがなければ false です。",
+      "arguments": {
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "key"
+        },
+        "STORE": {
+          "type": "STRING",
+          "defaultValue": "data"
+        },
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "idbDelete",
+      "blockType": "COMMAND",
+      "section": "idb",
+      "text": "IndexedDB delete [KEY] from store [STORE] of [DATABASE]",
+      "textJa": "IndexedDB [DATABASE] のストア [STORE] から [KEY] を削除する",
+      "description": "Deletes one key.",
+      "descriptionJa": "キーを1つ削除します。",
+      "arguments": {
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "key"
+        },
+        "STORE": {
+          "type": "STRING",
+          "defaultValue": "data"
+        },
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "idbKeys",
+      "blockType": "REPORTER",
+      "section": "idb",
+      "text": "IndexedDB keys in store [STORE] of [DATABASE] as JSON",
+      "textJa": "IndexedDB [DATABASE] のストア [STORE] のキー一覧 (JSON)",
+      "description": "Returns the text keys in IndexedDB order as a JSON array.",
+      "descriptionJa": "文字列のキーを IndexedDB の順で JSON 配列にして返します。",
+      "arguments": {
+        "STORE": {
+          "type": "STRING",
+          "defaultValue": "data"
+        },
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "idbClear",
+      "blockType": "COMMAND",
+      "section": "idb",
+      "text": "IndexedDB clear store [STORE] of [DATABASE]",
+      "textJa": "IndexedDB [DATABASE] のストア [STORE] を空にする",
+      "description": "Deletes every record in one store.",
+      "descriptionJa": "ストアの全レコードを削除します。",
+      "arguments": {
+        "STORE": {
+          "type": "STRING",
+          "defaultValue": "data"
+        },
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "idbStores",
+      "blockType": "REPORTER",
+      "section": "idb",
+      "text": "IndexedDB stores in [DATABASE] as JSON",
+      "textJa": "IndexedDB [DATABASE] のストア一覧 (JSON)",
+      "description": "Returns the object store names as a JSON array, empty for a missing database.",
+      "descriptionJa": "オブジェクトストア名を JSON 配列で返します。データベースがなければ空の配列です。",
+      "arguments": {
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "idbDeleteDatabase",
+      "blockType": "COMMAND",
+      "section": "idb",
+      "text": "IndexedDB delete database [DATABASE]",
+      "textJa": "IndexedDB データベース [DATABASE] を削除する",
+      "description": "Deletes a whole database of this site. The name is not limited to databases made by this extension.",
+      "descriptionJa": "このサイトのデータベースを丸ごと削除します。この拡張が作ったもの以外も対象になるので注意してください。",
+      "arguments": {
+        "DATABASE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "writeFile",
+      "blockType": "COMMAND",
+      "section": "files",
+      "text": "write [DATA] as [FORMAT] to file [PATH] in [ROOT]",
+      "textJa": "[ROOT] のファイル [PATH] に [DATA] を [FORMAT] として書き込む",
+      "description": "Replaces the file, creating it and its parent folders when missing. Use an empty PATH when ROOT is a single chosen file.",
+      "descriptionJa": "ファイルを置き換えます。ファイルや途中のフォルダーがなければ作ります。ROOT が単独のファイルなら PATH を空にします。",
+      "arguments": {
+        "DATA": {
+          "type": "STRING",
+          "defaultValue": "hello"
+        },
+        "FORMAT": {
+          "type": "STRING",
+          "menu": "fileFormats",
+          "defaultValue": "text"
+        },
+        "PATH": {
+          "type": "STRING",
+          "defaultValue": "my-project/note.txt"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "opfs"
+        }
+      }
+    },
+    {
+      "opcode": "appendFile",
+      "blockType": "COMMAND",
+      "section": "files",
+      "text": "append [TEXT] to file [PATH] in [ROOT]",
+      "textJa": "[ROOT] のファイル [PATH] の末尾に [TEXT] を追加する",
+      "description": "Adds text to the end of a file, creating it when missing.",
+      "descriptionJa": "ファイルの末尾に文字列を追加します。なければ作ります。",
+      "arguments": {
+        "TEXT": {
+          "type": "STRING",
+          "defaultValue": "one more line"
+        },
+        "PATH": {
+          "type": "STRING",
+          "defaultValue": "my-project/note.txt"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "opfs"
+        }
+      }
+    },
+    {
+      "opcode": "readFile",
+      "blockType": "REPORTER",
+      "section": "files",
+      "text": "file [PATH] in [ROOT] as [FORMAT]",
+      "textJa": "[ROOT] のファイル [PATH] を [FORMAT] で読む",
+      "description": "Reads a file as UTF-8 text or as a data URL for binary content.",
+      "descriptionJa": "ファイルを UTF-8 の文字列、またはバイナリ用のデータ URL として読みます。",
+      "arguments": {
+        "PATH": {
+          "type": "STRING",
+          "defaultValue": "my-project/note.txt"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "opfs"
+        },
+        "FORMAT": {
+          "type": "STRING",
+          "menu": "fileFormats",
+          "defaultValue": "text"
+        }
+      }
+    },
+    {
+      "opcode": "pathExists",
+      "blockType": "BOOLEAN",
+      "section": "files",
+      "text": "file or folder [PATH] exists in [ROOT]?",
+      "textJa": "[ROOT] にファイルかフォルダー [PATH] がある",
+      "description": "Reports whether a file or folder exists.",
+      "descriptionJa": "ファイルまたはフォルダーがあるかどうかを返します。",
+      "arguments": {
+        "PATH": {
+          "type": "STRING",
+          "defaultValue": "my-project/note.txt"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "opfs"
+        }
+      }
+    },
+    {
+      "opcode": "fileInfo",
+      "blockType": "REPORTER",
+      "section": "files",
+      "text": "[INFO] of file [PATH] in [ROOT]",
+      "textJa": "[ROOT] のファイル [PATH] の [INFO]",
+      "description": "Returns the size in bytes or the modification time in milliseconds since 1970.",
+      "descriptionJa": "サイズ（バイト）、または更新時刻（1970年からのミリ秒）を返します。",
+      "arguments": {
+        "INFO": {
+          "type": "STRING",
+          "menu": "fileInfos",
+          "defaultValue": "size"
+        },
+        "PATH": {
+          "type": "STRING",
+          "defaultValue": "my-project/note.txt"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "opfs"
+        }
+      }
+    },
+    {
+      "opcode": "listFolder",
+      "blockType": "REPORTER",
+      "section": "files",
+      "text": "names in folder [PATH] of [ROOT] as JSON",
+      "textJa": "[ROOT] のフォルダー [PATH] にある名前の一覧 (JSON)",
+      "description": "Returns sorted names as a JSON array. Folder names end with a slash. An empty PATH means the root.",
+      "descriptionJa": "名前を並べ替えて JSON 配列で返します。フォルダー名の末尾には / が付きます。PATH が空なら最上位です。",
+      "arguments": {
+        "PATH": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "opfs"
+        }
+      }
+    },
+    {
+      "opcode": "createFolder",
+      "blockType": "COMMAND",
+      "section": "files",
+      "text": "create folder [PATH] in [ROOT]",
+      "textJa": "[ROOT] にフォルダー [PATH] を作る",
+      "description": "Creates a folder and its parents.",
+      "descriptionJa": "フォルダーと途中のフォルダーを作ります。",
+      "arguments": {
+        "PATH": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "opfs"
+        }
+      }
+    },
+    {
+      "opcode": "deletePath",
+      "blockType": "COMMAND",
+      "section": "files",
+      "text": "delete file or empty folder [PATH] in [ROOT]",
+      "textJa": "[ROOT] のファイルか空のフォルダー [PATH] を削除する",
+      "description": "Deletes one file or an empty folder. A folder with contents is refused.",
+      "descriptionJa": "ファイルまたは空のフォルダーを1つ削除します。中身のあるフォルダーは削除しません。",
+      "arguments": {
+        "PATH": {
+          "type": "STRING",
+          "defaultValue": "my-project/note.txt"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "opfs"
+        }
+      }
+    },
+    {
+      "opcode": "chooseFolder",
+      "blockType": "COMMAND",
+      "section": "pickers",
+      "text": "ask to choose a folder as [ROOT]",
+      "textJa": "フォルダーを選んでもらい [ROOT] とする",
+      "description": "Opens the folder picker and gives the chosen folder a name for the file blocks. A dialog asks for a click when the browser needs one.",
+      "descriptionJa": "フォルダーの選択画面を開き、選ばれたフォルダーに、ファイルのブロックで使う名前を付けます。ブラウザがクリックを必要とする場合は確認画面を出します。",
+      "arguments": {
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "my folder"
+        }
+      }
+    },
+    {
+      "opcode": "chooseFile",
+      "blockType": "COMMAND",
+      "section": "pickers",
+      "text": "ask to choose a file to [MODE] as [ROOT] suggested name [FILENAME]",
+      "textJa": "[MODE] ファイルを選んでもらい [ROOT] とする 候補名 [FILENAME]",
+      "description": "Opens a file picker and names the chosen file. The suggested name is used only for saving.",
+      "descriptionJa": "ファイルの選択画面を開き、選ばれたファイルに名前を付けます。候補名は保存用のときだけ使います。",
+      "arguments": {
+        "MODE": {
+          "type": "STRING",
+          "menu": "pickModes",
+          "defaultValue": "open"
+        },
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "my file"
+        },
+        "FILENAME": {
+          "type": "STRING",
+          "defaultValue": "save.json"
+        }
+      }
+    },
+    {
+      "opcode": "rootIsOpen",
+      "blockType": "BOOLEAN",
+      "section": "pickers",
+      "text": "[ROOT] is open?",
+      "textJa": "[ROOT] が開いている",
+      "description": "Reports whether a chosen folder or file is available under this name.",
+      "descriptionJa": "選択したフォルダーやファイルが、この名前で使えるかどうかを返します。",
+      "arguments": {
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "my folder"
+        }
+      }
+    },
+    {
+      "opcode": "rememberRoot",
+      "blockType": "COMMAND",
+      "section": "pickers",
+      "text": "remember [ROOT] for the next visit",
+      "textJa": "[ROOT] を次回のために記憶する",
+      "description": "Keeps the reference, not the contents, in IndexedDB.",
+      "descriptionJa": "中身ではなく参照だけを IndexedDB に記憶します。",
+      "arguments": {
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "my folder"
+        }
+      }
+    },
+    {
+      "opcode": "restoreRoot",
+      "blockType": "COMMAND",
+      "section": "pickers",
+      "text": "reopen remembered [ROOT]",
+      "textJa": "記憶した [ROOT] を開き直す",
+      "description": "Reopens a remembered folder or file. The browser may ask for permission again.",
+      "descriptionJa": "記憶したフォルダーやファイルを開き直します。ブラウザが再び許可を求める場合があります。",
+      "arguments": {
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "my folder"
+        }
+      }
+    },
+    {
+      "opcode": "forgetRoot",
+      "blockType": "COMMAND",
+      "section": "pickers",
+      "text": "close and forget [ROOT]",
+      "textJa": "[ROOT] を閉じて記憶を消す",
+      "description": "Closes the name and deletes the remembered reference. The files are not changed.",
+      "descriptionJa": "名前を閉じ、記憶した参照を消します。ファイル自体は変わりません。",
+      "arguments": {
+        "ROOT": {
+          "type": "STRING",
+          "defaultValue": "my folder"
+        }
+      }
+    },
+    {
+      "opcode": "cachePut",
+      "blockType": "COMMAND",
+      "section": "cache",
+      "text": "cache [CACHE] put [VALUE] at [KEY]",
+      "textJa": "キャッシュ [CACHE] の [KEY] に [VALUE] を入れる",
+      "description": "Stores text in a cache.",
+      "descriptionJa": "文字列をキャッシュに入れます。",
+      "arguments": {
+        "CACHE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        },
+        "VALUE": {
+          "type": "STRING",
+          "defaultValue": "hello"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "key"
+        }
+      }
+    },
+    {
+      "opcode": "cacheGet",
+      "blockType": "REPORTER",
+      "section": "cache",
+      "text": "cache [CACHE] value at [KEY]",
+      "textJa": "キャッシュ [CACHE] の [KEY] の値",
+      "description": "Reads text, or returns empty text when missing.",
+      "descriptionJa": "文字列を読みます。なければ空文字列です。",
+      "arguments": {
+        "CACHE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "key"
+        }
+      }
+    },
+    {
+      "opcode": "cacheHas",
+      "blockType": "BOOLEAN",
+      "section": "cache",
+      "text": "cache [CACHE] has [KEY]?",
+      "textJa": "キャッシュ [CACHE] に [KEY] がある",
+      "description": "Reports whether a key exists.",
+      "descriptionJa": "キーがあるかどうかを返します。",
+      "arguments": {
+        "CACHE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "key"
+        }
+      }
+    },
+    {
+      "opcode": "cacheDelete",
+      "blockType": "COMMAND",
+      "section": "cache",
+      "text": "cache [CACHE] delete [KEY]",
+      "textJa": "キャッシュ [CACHE] から [KEY] を削除する",
+      "description": "Deletes one key.",
+      "descriptionJa": "キーを1つ削除します。",
+      "arguments": {
+        "CACHE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        },
+        "KEY": {
+          "type": "STRING",
+          "defaultValue": "key"
+        }
+      }
+    },
+    {
+      "opcode": "cacheKeys",
+      "blockType": "REPORTER",
+      "section": "cache",
+      "text": "cache [CACHE] keys as JSON",
+      "textJa": "キャッシュ [CACHE] のキー一覧 (JSON)",
+      "description": "Returns the sorted keys written by this extension as a JSON array.",
+      "descriptionJa": "この拡張が書いたキーを並べ替えて JSON 配列で返します。",
+      "arguments": {
+        "CACHE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    },
+    {
+      "opcode": "cacheDrop",
+      "blockType": "COMMAND",
+      "section": "cache",
+      "text": "delete cache [CACHE]",
+      "textJa": "キャッシュ [CACHE] を削除する",
+      "description": "Deletes a whole cache of this site.",
+      "descriptionJa": "このサイトのキャッシュを丸ごと削除します。",
+      "arguments": {
+        "CACHE": {
+          "type": "STRING",
+          "defaultValue": "my-project"
+        }
+      }
+    }
+  ],
+  "menus": {
+    "webAreas": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "localStorage",
+          "text": "localStorage",
+          "textJa": "localStorage"
+        },
+        {
+          "value": "sessionStorage",
+          "text": "sessionStorage",
+          "textJa": "sessionStorage"
+        }
+      ]
+    },
+    "formats": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "json",
+          "text": "JSON",
+          "textJa": "JSON"
+        },
+        {
+          "value": "pretty",
+          "text": "indented JSON",
+          "textJa": "字下げした JSON"
+        },
+        {
+          "value": "gzip",
+          "text": "gzip-compressed JSON",
+          "textJa": "gzip 圧縮した JSON"
+        }
+      ]
+    },
+    "dataKinds": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "variable",
+          "text": "variable",
+          "textJa": "変数"
+        },
+        {
+          "value": "list",
+          "text": "list",
+          "textJa": "リスト"
+        },
+        {
+          "value": "structured",
+          "text": "structured data",
+          "textJa": "構造化データ"
+        }
+      ]
+    },
+    "scopes": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "project",
+          "text": "the whole project",
+          "textJa": "作品全体"
+        },
+        {
+          "value": "sprite",
+          "text": "this sprite only",
+          "textJa": "このスプライトのみ"
+        },
+        {
+          "value": "global",
+          "text": "for all sprites",
+          "textJa": "すべてのスプライト用"
+        }
+      ]
+    },
+    "errorParts": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "code",
+          "text": "code",
+          "textJa": "コード"
+        },
+        {
+          "value": "message",
+          "text": "message",
+          "textJa": "説明"
+        }
+      ]
+    },
+    "apis": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "localStorage",
+          "text": "localStorage",
+          "textJa": "localStorage"
+        },
+        {
+          "value": "sessionStorage",
+          "text": "sessionStorage",
+          "textJa": "sessionStorage"
+        },
+        {
+          "value": "indexedDB",
+          "text": "IndexedDB",
+          "textJa": "IndexedDB"
+        },
+        {
+          "value": "opfs",
+          "text": "private file system (OPFS)",
+          "textJa": "非公開ファイル領域 (OPFS)"
+        },
+        {
+          "value": "pickers",
+          "text": "file and folder pickers",
+          "textJa": "ファイルとフォルダーの選択"
+        },
+        {
+          "value": "caches",
+          "text": "Cache API",
+          "textJa": "Cache API"
+        },
+        {
+          "value": "compression",
+          "text": "gzip compression",
+          "textJa": "gzip 圧縮"
+        }
+      ]
+    },
+    "measures": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "usage",
+          "text": "usage",
+          "textJa": "使用量"
+        },
+        {
+          "value": "quota",
+          "text": "limit",
+          "textJa": "上限"
+        }
+      ]
+    },
+    "fileFormats": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "text",
+          "text": "text",
+          "textJa": "文字列"
+        },
+        {
+          "value": "dataURL",
+          "text": "data URL",
+          "textJa": "データ URL"
+        }
+      ]
+    },
+    "fileInfos": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "size",
+          "text": "size",
+          "textJa": "サイズ"
+        },
+        {
+          "value": "modified",
+          "text": "modification time",
+          "textJa": "更新時刻"
+        }
+      ]
+    },
+    "pickModes": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "value": "open",
+          "text": "open",
+          "textJa": "開く"
+        },
+        {
+          "value": "save",
+          "text": "save",
+          "textJa": "保存する"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TurboWarp-Browser-Storage documentation</title>
+  <style>
+    :root{color-scheme:light dark;--fg:#222;--bg:#fff;--code-bg:#f3f3f3;--pre-bg:#f6f8fa}
+    @media (prefers-color-scheme:dark){:root{--fg:#e7eaf2;--bg:#12141a;--code-bg:#242833;--pre-bg:#1b1e26}}
+    body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:900px;margin:0 auto;padding:2rem;line-height:1.6;color:var(--fg);background:var(--bg)}
+    code{background:var(--code-bg);padding:.1em .3em;border-radius:.25em}
+    pre{background:var(--pre-bg);padding:1rem;overflow:auto;border-radius:.5rem}
+  </style>
+<style id="block-reference-style">
+#extension-block-reference{max-width:72rem;margin:2rem auto;padding:1rem;line-height:1.6;overflow-wrap:anywhere}
+#extension-block-reference .block-reference-entry{display:block;scroll-margin-top:6rem;margin:2rem 0;padding:1rem;border:1px solid currentColor;border-radius:.5rem}
+#extension-block-reference .block-reference-table{overflow-x:auto}
+#extension-block-reference table{border-collapse:collapse;width:100%}
+#extension-block-reference th,#extension-block-reference td{text-align:left;vertical-align:top;border:1px solid currentColor;padding:.5rem}
+#extension-block-reference code{white-space:pre-wrap}
+#extension-block-reference a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+</style>
+</head>
+<body>
+  <h1>TurboWarp-Browser-Storage</h1>
+  <p>Save variables, lists, and structured data through a storage API you choose, or use each browser storage API directly.</p>
+  <p lang="ja">変数・リスト・構造化データを、選んだストレージ API に保存・復元します。各 API を直接使うこともできます。</p>
+  <p><a href="#extension-block-reference">Complete block reference / ブロックリファレンス</a></p>
+  <h2>Start here / 使い方</h2>
+  <pre>set up storage [save data] to use IndexedDB database [my-project] store [data]
+save [variable] [score] to storage [save data] as [score]
+load [variable] [score] from storage [save data] item [score]
+say (last storage error [code])</pre>
+  <p>Replace only the set up block to save somewhere else. Every project on the same site shares browser storage, so use names unique to your project and do not store secrets.</p>
+  <p lang="ja">保存場所を変えるときは、設定ブロックだけを差し替えます。同じサイトの作品はストレージを共有するため、作品固有の名前を使い、秘密の情報は保存しないでください。</p>
+  <section id="samples">
+    <h2>Runnable sample / 実行できるサンプル</h2>
+    <p><a href="https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-browser-storage%2Fsamples%2Fcount-visits.sb3">Open Count Visits in TurboWarp Editor</a> · <a href="samples/count-visits.sb3">Download count-visits.sb3</a></p>
+    <p>Choose Run without sandbox, allow the extension, and click the green flag. Visits increases by 1 each time, even after a page reload.</p>
+    <p lang="ja">Run without sandbox を選んで許可し、緑の旗を押します。Visits は押すたびに 1 増え、再読み込みしても続きから数えます。</p>
+  </section>
+  <p>Error codes, storage limits, and the saved format are described in the <a href="https://github.com/kubohiroya/turbowarp-browser-storage#readme">README</a>. / <span lang="ja">エラーコード・注意点・保存形式は <a href="https://github.com/kubohiroya/turbowarp-browser-storage/blob/main/README.ja.md">README</a> にあります。</span></p>
+<!-- BEGIN COMPLETE BLOCK REFERENCE -->
+
+<section lang="en" id="extension-block-reference">
+<h2>Block reference (60 blocks)</h2>
+<h3>High level: choose where to save / <span lang="ja">高レベル: 保存先の設定</span></h3>
+<article class="block-reference-entry" id="block-useIndexedDb">
+<h4><code>set up storage [STORAGE] to use IndexedDB database [DATABASE] store [STORE]</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] に IndexedDB のデータベース [DATABASE] ストア [STORE] を使う</code></p>
+<p>Defines a named storage backed by one IndexedDB object store. The database and store are created on the first save.</p>
+<p lang="ja">名前付きの保存先を、IndexedDB の1つのオブジェクトストアに割り当てます。データベースとストアは最初の保存時に作られます。</p>
+<p>Command / opcode: <code>useIndexedDb</code> · <a href="#block-useIndexedDb">Permanent link</a></p>
+<ul><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>DATABASE</code>: text; default <code>my-project</code></li><li><code>STORE</code>: text; default <code>data</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-useWebStorage">
+<h4><code>set up storage [STORAGE] to use [AREA] with key prefix [PREFIX]</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] に [AREA] をキーの接頭辞 [PREFIX] で使う</code></p>
+<p>Defines a named storage in localStorage or sessionStorage. Every key is stored as the prefix followed by the saved name; the prefix must not be empty.</p>
+<p lang="ja">名前付きの保存先を localStorage または sessionStorage に割り当てます。キーは「接頭辞＋保存名」になります。接頭辞は空にできません。</p>
+<p>Command / opcode: <code>useWebStorage</code> · <a href="#block-useWebStorage">Permanent link</a></p>
+<ul><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>AREA</code>: one of <code>localStorage</code>, <code>sessionStorage</code>; default <code>localStorage</code></li><li><code>PREFIX</code>: text; default <code>my-project:</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-useFolder">
+<h4><code>set up storage [STORAGE] to use files in [ROOT] folder [PATH]</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] に [ROOT] のフォルダー [PATH] のファイルを使う</code></p>
+<p>Defines a named storage that keeps one file per saved name. ROOT is opfs for the private file system, or the name of a folder or file opened with a choose block. When ROOT is a single chosen file, that file holds one item and the saved name is not used.</p>
+<p lang="ja">保存名ごとに1ファイルを作る保存先です。ROOT は非公開領域の opfs、または選択ブロックで開いたフォルダー・ファイルの名前です。1つのファイルを選んだ場合は、そのファイルに1件だけを保存し、保存名は使いません。</p>
+<p>Command / opcode: <code>useFolder</code> · <a href="#block-useFolder">Permanent link</a></p>
+<ul><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>ROOT</code>: text; default <code>opfs</code></li><li><code>PATH</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-useCache">
+<h4><code>set up storage [STORAGE] to use cache [CACHE]</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] にキャッシュ [CACHE] を使う</code></p>
+<p>Defines a named storage backed by the Cache API.</p>
+<p lang="ja">名前付きの保存先を Cache API のキャッシュに割り当てます。</p>
+<p>Command / opcode: <code>useCache</code> · <a href="#block-useCache">Permanent link</a></p>
+<ul><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>CACHE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-setFormat">
+<h4><code>set format of storage [STORAGE] to [FORMAT]</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] の形式を [FORMAT] にする</code></p>
+<p>Chooses how later saves are written: compact JSON (the initial setting), indented JSON, or gzip-compressed JSON. Loading detects the format, so earlier saves stay readable.</p>
+<p lang="ja">以後の保存形式を選びます。圧縮しない JSON（初期設定）、字下げした JSON、gzip 圧縮した JSON があります。読み込み時は形式を自動判別するので、以前の保存も読めます。</p>
+<p>Command / opcode: <code>setFormat</code> · <a href="#block-setFormat">Permanent link</a></p>
+<ul><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>FORMAT</code>: one of <code>json</code>, <code>pretty</code>, <code>gzip</code>; default <code>json</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-storageSettings">
+<h4><code>settings of storage [STORAGE] as JSON</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] の設定 (JSON)</code></p>
+<p>Returns the current settings of a named storage as JSON.</p>
+<p lang="ja">保存先の現在の設定を JSON で返します。</p>
+<p>Reporter / opcode: <code>storageSettings</code> · <a href="#block-storageSettings">Permanent link</a></p>
+<ul><li><code>STORAGE</code>: text; default <code>save data</code></li></ul>
+</article>
+<h3>High level: save and load / <span lang="ja">高レベル: 保存と読み込み</span></h3>
+<article class="block-reference-entry" id="block-saveData">
+<h4><code>save [KIND] [NAME] to storage [STORAGE] as [KEY]</code></h4>
+<p lang="ja"><code>[KIND] [NAME] を保存先 [STORAGE] に [KEY] として保存する</code></p>
+<p>Serializes one variable, list, or named value of the Structured Data extension and writes it. A sprite-only variable is preferred over one for all sprites with the same name.</p>
+<p lang="ja">変数・リスト・構造化データ（Structured Data 拡張）を1つシリアライズして書き込みます。同名の場合は「このスプライトのみ」の変数を優先します。</p>
+<p>Command / opcode: <code>saveData</code> · <a href="#block-saveData">Permanent link</a></p>
+<ul><li><code>KIND</code>: one of <code>variable</code>, <code>list</code>, <code>structured</code>; default <code>variable</code></li><li><code>NAME</code>: text; default <code>score</code></li><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>KEY</code>: text; default <code>score</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-loadData">
+<h4><code>load [KIND] [NAME] from storage [STORAGE] item [KEY]</code></h4>
+<p lang="ja"><code>[KIND] [NAME] に保存先 [STORAGE] の [KEY] を読み込む</code></p>
+<p>Reads and deserializes one item into an existing variable or list, or into a Structured Data name. Nothing changes when the item is missing, damaged, or was saved as a different kind.</p>
+<p lang="ja">保存した1件を読み込み、既存の変数・リスト、または構造化データへ復元します。項目がない・壊れている・種類が違う場合は何も変更しません。</p>
+<p>Command / opcode: <code>loadData</code> · <a href="#block-loadData">Permanent link</a></p>
+<ul><li><code>KIND</code>: one of <code>variable</code>, <code>list</code>, <code>structured</code>; default <code>variable</code></li><li><code>NAME</code>: text; default <code>score</code></li><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>KEY</code>: text; default <code>score</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-saveSnapshot">
+<h4><code>save all variables and lists of [SCOPE] to storage [STORAGE] as [KEY]</code></h4>
+<p lang="ja"><code>[SCOPE] の全変数とリストを保存先 [STORAGE] に [KEY] として保存する</code></p>
+<p>Saves every variable and list in the scope as one item. Cloud variables and clones are not included.</p>
+<p lang="ja">範囲内のすべての変数とリストを1件にまとめて保存します。クラウド変数とクローンは含みません。</p>
+<p>Command / opcode: <code>saveSnapshot</code> · <a href="#block-saveSnapshot">Permanent link</a></p>
+<ul><li><code>SCOPE</code>: one of <code>project</code>, <code>sprite</code>, <code>global</code>; default <code>project</code></li><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>KEY</code>: text; default <code>slot 1</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-loadSnapshot">
+<h4><code>load all variables and lists from storage [STORAGE] item [KEY]</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] の [KEY] から全変数とリストを読み込む</code></p>
+<p>Restores a saved set by sprite and variable name. An item saved with this sprite only is restored into the sprite running the block. Entries with no matching variable are skipped and reported by the skipped entries block.</p>
+<p lang="ja">スプライト名と変数名を照合して復元します。「このスプライトのみ」で保存したものは、ブロックを実行したスプライトへ復元します。対応する変数がない項目は飛ばし、「読み飛ばした項目」ブロックで確認できます。</p>
+<p>Command / opcode: <code>loadSnapshot</code> · <a href="#block-loadSnapshot">Permanent link</a></p>
+<ul><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>KEY</code>: text; default <code>slot 1</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-skippedEntries">
+<h4><code>entries skipped by the last load as JSON</code></h4>
+<p lang="ja"><code>直前の読み込みで読み飛ばした項目 (JSON)</code></p>
+<p>Returns the names that the last set load in this script could not match, as a JSON array.</p>
+<p lang="ja">このスクリプトで直前に行った一括読み込みで、対応する変数がなかった項目名を JSON 配列で返します。</p>
+<p>Reporter / opcode: <code>skippedEntries</code> · <a href="#block-skippedEntries">Permanent link</a></p>
+</article>
+<article class="block-reference-entry" id="block-saveValue">
+<h4><code>save value [VALUE] to storage [STORAGE] as [KEY]</code></h4>
+<p lang="ja"><code>値 [VALUE] を保存先 [STORAGE] に [KEY] として保存する</code></p>
+<p>Saves one value without needing a variable.</p>
+<p lang="ja">変数を使わずに値を1つ保存します。</p>
+<p>Command / opcode: <code>saveValue</code> · <a href="#block-saveValue">Permanent link</a></p>
+<ul><li><code>VALUE</code>: text; default <code>hello</code></li><li><code>STORAGE</code>: text; default <code>save data</code></li><li><code>KEY</code>: text; default <code>message</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-loadValue">
+<h4><code>value of [KEY] in storage [STORAGE]</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] の [KEY] の値</code></p>
+<p>Returns a value saved by the save value block or from a variable. Returns empty text on failure.</p>
+<p lang="ja">「値を保存する」または変数から保存した値を返します。失敗時は空文字列です。</p>
+<p>Reporter / opcode: <code>loadValue</code> · <a href="#block-loadValue">Permanent link</a></p>
+<ul><li><code>KEY</code>: text; default <code>message</code></li><li><code>STORAGE</code>: text; default <code>save data</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-hasItem">
+<h4><code>[KEY] is saved in storage [STORAGE]?</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] に [KEY] がある</code></p>
+<p>Reports whether an item exists.</p>
+<p lang="ja">項目があるかどうかを返します。</p>
+<p>Boolean / opcode: <code>hasItem</code> · <a href="#block-hasItem">Permanent link</a></p>
+<ul><li><code>KEY</code>: text; default <code>score</code></li><li><code>STORAGE</code>: text; default <code>save data</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-deleteItem">
+<h4><code>delete [KEY] from storage [STORAGE]</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] から [KEY] を削除する</code></p>
+<p>Deletes one item. A missing item is not an error. A single chosen file is emptied, not removed.</p>
+<p lang="ja">項目を1つ削除します。項目がなくてもエラーになりません。選択した単独のファイルは削除せず、空にします。</p>
+<p>Command / opcode: <code>deleteItem</code> · <a href="#block-deleteItem">Permanent link</a></p>
+<ul><li><code>KEY</code>: text; default <code>score</code></li><li><code>STORAGE</code>: text; default <code>save data</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-listItems">
+<h4><code>names saved in storage [STORAGE] as JSON</code></h4>
+<p lang="ja"><code>保存先 [STORAGE] にある保存名の一覧 (JSON)</code></p>
+<p>Returns the sorted saved names as a JSON array.</p>
+<p lang="ja">保存名を並べ替えて JSON 配列で返します。</p>
+<p>Reporter / opcode: <code>listItems</code> · <a href="#block-listItems">Permanent link</a></p>
+<ul><li><code>STORAGE</code>: text; default <code>save data</code></li></ul>
+</article>
+<h3>High level: JSON conversion / <span lang="ja">高レベル: JSON 変換</span></h3>
+<article class="block-reference-entry" id="block-serializeData">
+<h4><code>[KIND] [NAME] as JSON</code></h4>
+<p lang="ja"><code>[KIND] [NAME] の JSON</code></p>
+<p>Serializes a variable, list, or Structured Data name to JSON without saving it.</p>
+<p lang="ja">変数・リスト・構造化データを、保存せずに JSON へシリアライズします。</p>
+<p>Reporter / opcode: <code>serializeData</code> · <a href="#block-serializeData">Permanent link</a></p>
+<ul><li><code>KIND</code>: one of <code>variable</code>, <code>list</code>, <code>structured</code>; default <code>variable</code></li><li><code>NAME</code>: text; default <code>score</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-deserializeData">
+<h4><code>set [KIND] [NAME] from JSON [TEXT]</code></h4>
+<p lang="ja"><code>[KIND] [NAME] を JSON [TEXT] から復元する</code></p>
+<p>Deserializes JSON into an existing variable or list, or into a Structured Data name.</p>
+<p lang="ja">JSON をデシリアライズし、既存の変数・リスト、または構造化データへ入れます。</p>
+<p>Command / opcode: <code>deserializeData</code> · <a href="#block-deserializeData">Permanent link</a></p>
+<ul><li><code>KIND</code>: one of <code>variable</code>, <code>list</code>, <code>structured</code>; default <code>list</code></li><li><code>NAME</code>: text; default <code>items</code></li><li><code>TEXT</code>: text; default <code>[&quot;apple&quot;,&quot;orange&quot;]</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-serializeSnapshot">
+<h4><code>all variables and lists of [SCOPE] as JSON</code></h4>
+<p lang="ja"><code>[SCOPE] の全変数とリストの JSON</code></p>
+<p>Serializes every variable and list in the scope to one JSON text.</p>
+<p lang="ja">範囲内のすべての変数とリストを1つの JSON にします。</p>
+<p>Reporter / opcode: <code>serializeSnapshot</code> · <a href="#block-serializeSnapshot">Permanent link</a></p>
+<ul><li><code>SCOPE</code>: one of <code>project</code>, <code>sprite</code>, <code>global</code>; default <code>project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-deserializeSnapshot">
+<h4><code>set all variables and lists from JSON [TEXT]</code></h4>
+<p lang="ja"><code>全変数とリストを JSON [TEXT] から復元する</code></p>
+<p>Restores the JSON made by the block above, with the same matching rules as loading a saved set.</p>
+<p lang="ja">上のブロックで作った JSON から復元します。照合の規則は一括読み込みと同じです。</p>
+<p>Command / opcode: <code>deserializeSnapshot</code> · <a href="#block-deserializeSnapshot">Permanent link</a></p>
+<ul><li><code>TEXT</code>: text; default <code></code></li></ul>
+</article>
+<h3>Status and support / <span lang="ja">状態と対応状況</span></h3>
+<article class="block-reference-entry" id="block-lastError">
+<h4><code>last storage error [PART]</code></h4>
+<p lang="ja"><code>直前の保存エラーの [PART]</code></p>
+<p>Returns the error of the most recent block of this extension in the same script, or empty text when it succeeded.</p>
+<p lang="ja">同じスクリプトで直前に実行したこの拡張のブロックのエラーを返します。成功していれば空文字列です。</p>
+<p>Reporter / opcode: <code>lastError</code> · <a href="#block-lastError">Permanent link</a></p>
+<ul><li><code>PART</code>: one of <code>code</code>, <code>message</code>; default <code>code</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-apiAvailable">
+<h4><code>[API] is available?</code></h4>
+<p lang="ja"><code>[API] を使える</code></p>
+<p>Reports whether this browser and page offer an API.</p>
+<p lang="ja">このブラウザとページで API を使えるかどうかを返します。</p>
+<p>Boolean / opcode: <code>apiAvailable</code> · <a href="#block-apiAvailable">Permanent link</a></p>
+<ul><li><code>API</code>: one of <code>localStorage</code>, <code>sessionStorage</code>, <code>indexedDB</code>, <code>opfs</code>, <code>pickers</code>, <code>caches</code>, <code>compression</code>; default <code>indexedDB</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-storageEstimate">
+<h4><code>browser storage [MEASURE] in bytes</code></h4>
+<p lang="ja"><code>ブラウザの保存領域の [MEASURE] (バイト)</code></p>
+<p>Returns the browser estimate for this site, shared by every project opened on it.</p>
+<p lang="ja">このサイト全体の推定値を返します。同じサイトで開いた全作品の合計です。</p>
+<p>Reporter / opcode: <code>storageEstimate</code> · <a href="#block-storageEstimate">Permanent link</a></p>
+<ul><li><code>MEASURE</code>: one of <code>usage</code>, <code>quota</code>; default <code>usage</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-isPersistent">
+<h4><code>browser storage is protected from automatic deletion?</code></h4>
+<p lang="ja"><code>保存領域は自動削除から保護されている</code></p>
+<p>Reports whether the browser has granted persistent storage.</p>
+<p lang="ja">永続ストレージが許可されているかどうかを返します。</p>
+<p>Boolean / opcode: <code>isPersistent</code> · <a href="#block-isPersistent">Permanent link</a></p>
+</article>
+<article class="block-reference-entry" id="block-requestPersistence">
+<h4><code>ask the browser to protect storage from automatic deletion</code></h4>
+<p lang="ja"><code>保存領域を自動削除から保護するようブラウザに求める</code></p>
+<p>Requests persistent storage. The browser decides; check the result with the block above.</p>
+<p lang="ja">永続ストレージを要求します。許可はブラウザが判断するので、結果は上のブロックで確認します。</p>
+<p>Command / opcode: <code>requestPersistence</code> · <a href="#block-requestPersistence">Permanent link</a></p>
+</article>
+<h3>Low level: Web Storage / <span lang="ja">低レベル: Web Storage</span></h3>
+<article class="block-reference-entry" id="block-webSet">
+<h4><code>[AREA] set [KEY] to [VALUE]</code></h4>
+<p lang="ja"><code>[AREA] の [KEY] を [VALUE] にする</code></p>
+<p>Calls setItem.</p>
+<p lang="ja">setItem を呼びます。</p>
+<p>Command / opcode: <code>webSet</code> · <a href="#block-webSet">Permanent link</a></p>
+<ul><li><code>AREA</code>: one of <code>localStorage</code>, <code>sessionStorage</code>; default <code>localStorage</code></li><li><code>KEY</code>: text; default <code>my-project:name</code></li><li><code>VALUE</code>: text; default <code>hello</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-webGet">
+<h4><code>[AREA] value of [KEY]</code></h4>
+<p lang="ja"><code>[AREA] の [KEY] の値</code></p>
+<p>Calls getItem. Returns empty text when the key is missing.</p>
+<p lang="ja">getItem を呼びます。キーがなければ空文字列です。</p>
+<p>Reporter / opcode: <code>webGet</code> · <a href="#block-webGet">Permanent link</a></p>
+<ul><li><code>AREA</code>: one of <code>localStorage</code>, <code>sessionStorage</code>; default <code>localStorage</code></li><li><code>KEY</code>: text; default <code>my-project:name</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-webHas">
+<h4><code>[AREA] has [KEY]?</code></h4>
+<p lang="ja"><code>[AREA] に [KEY] がある</code></p>
+<p>Reports whether a key exists.</p>
+<p lang="ja">キーがあるかどうかを返します。</p>
+<p>Boolean / opcode: <code>webHas</code> · <a href="#block-webHas">Permanent link</a></p>
+<ul><li><code>AREA</code>: one of <code>localStorage</code>, <code>sessionStorage</code>; default <code>localStorage</code></li><li><code>KEY</code>: text; default <code>my-project:name</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-webRemove">
+<h4><code>[AREA] remove [KEY]</code></h4>
+<p lang="ja"><code>[AREA] から [KEY] を削除する</code></p>
+<p>Calls removeItem.</p>
+<p lang="ja">removeItem を呼びます。</p>
+<p>Command / opcode: <code>webRemove</code> · <a href="#block-webRemove">Permanent link</a></p>
+<ul><li><code>AREA</code>: one of <code>localStorage</code>, <code>sessionStorage</code>; default <code>localStorage</code></li><li><code>KEY</code>: text; default <code>my-project:name</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-webKeys">
+<h4><code>[AREA] keys starting with [PREFIX] as JSON</code></h4>
+<p lang="ja"><code>[AREA] の [PREFIX] で始まるキーの一覧 (JSON)</code></p>
+<p>Returns the sorted matching keys as a JSON array.</p>
+<p lang="ja">一致するキーを並べ替えて JSON 配列で返します。</p>
+<p>Reporter / opcode: <code>webKeys</code> · <a href="#block-webKeys">Permanent link</a></p>
+<ul><li><code>AREA</code>: one of <code>localStorage</code>, <code>sessionStorage</code>; default <code>localStorage</code></li><li><code>PREFIX</code>: text; default <code>my-project:</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-webClear">
+<h4><code>[AREA] remove all keys starting with [PREFIX]</code></h4>
+<p lang="ja"><code>[AREA] から [PREFIX] で始まるキーをすべて削除する</code></p>
+<p>Removes the matching keys. An empty prefix is rejected, because the area also holds the settings of the editor and other projects.</p>
+<p lang="ja">一致するキーを削除します。同じ領域にエディターの設定や他の作品のデータもあるため、空の接頭辞は拒否します。</p>
+<p>Command / opcode: <code>webClear</code> · <a href="#block-webClear">Permanent link</a></p>
+<ul><li><code>AREA</code>: one of <code>localStorage</code>, <code>sessionStorage</code>; default <code>localStorage</code></li><li><code>PREFIX</code>: text; default <code>my-project:</code></li></ul>
+</article>
+<h3>Low level: IndexedDB / <span lang="ja">低レベル: IndexedDB</span></h3>
+<article class="block-reference-entry" id="block-idbCreateStore">
+<h4><code>IndexedDB create store [STORE] in database [DATABASE]</code></h4>
+<p lang="ja"><code>IndexedDB データベース [DATABASE] にストア [STORE] を作る</code></p>
+<p>Creates the database and object store when missing, raising the database version as needed.</p>
+<p lang="ja">データベースとオブジェクトストアがなければ作ります。必要に応じてデータベースの版を上げます。</p>
+<p>Command / opcode: <code>idbCreateStore</code> · <a href="#block-idbCreateStore">Permanent link</a></p>
+<ul><li><code>DATABASE</code>: text; default <code>my-project</code></li><li><code>STORE</code>: text; default <code>data</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-idbPut">
+<h4><code>IndexedDB put [VALUE] at [KEY] in store [STORE] of [DATABASE]</code></h4>
+<p lang="ja"><code>IndexedDB [DATABASE] のストア [STORE] の [KEY] に [VALUE] を入れる</code></p>
+<p>Writes one text, number, or Boolean. The store must exist.</p>
+<p lang="ja">文字列・数値・真偽値を1つ書き込みます。ストアが必要です。</p>
+<p>Command / opcode: <code>idbPut</code> · <a href="#block-idbPut">Permanent link</a></p>
+<ul><li><code>VALUE</code>: text; default <code>hello</code></li><li><code>KEY</code>: text; default <code>key</code></li><li><code>STORE</code>: text; default <code>data</code></li><li><code>DATABASE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-idbGet">
+<h4><code>IndexedDB value at [KEY] in store [STORE] of [DATABASE]</code></h4>
+<p lang="ja"><code>IndexedDB [DATABASE] のストア [STORE] の [KEY] の値</code></p>
+<p>Reads one value with its type. Returns empty text when missing; objects written by other programs are returned as JSON.</p>
+<p lang="ja">値を型ごと読み出します。なければ空文字列です。他のプログラムが書いたオブジェクトは JSON で返します。</p>
+<p>Reporter / opcode: <code>idbGet</code> · <a href="#block-idbGet">Permanent link</a></p>
+<ul><li><code>KEY</code>: text; default <code>key</code></li><li><code>STORE</code>: text; default <code>data</code></li><li><code>DATABASE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-idbHas">
+<h4><code>IndexedDB has [KEY] in store [STORE] of [DATABASE]?</code></h4>
+<p lang="ja"><code>IndexedDB [DATABASE] のストア [STORE] に [KEY] がある</code></p>
+<p>Reports whether a key exists. Returns false for a missing database or store.</p>
+<p lang="ja">キーがあるかどうかを返します。データベースやストアがなければ false です。</p>
+<p>Boolean / opcode: <code>idbHas</code> · <a href="#block-idbHas">Permanent link</a></p>
+<ul><li><code>KEY</code>: text; default <code>key</code></li><li><code>STORE</code>: text; default <code>data</code></li><li><code>DATABASE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-idbDelete">
+<h4><code>IndexedDB delete [KEY] from store [STORE] of [DATABASE]</code></h4>
+<p lang="ja"><code>IndexedDB [DATABASE] のストア [STORE] から [KEY] を削除する</code></p>
+<p>Deletes one key.</p>
+<p lang="ja">キーを1つ削除します。</p>
+<p>Command / opcode: <code>idbDelete</code> · <a href="#block-idbDelete">Permanent link</a></p>
+<ul><li><code>KEY</code>: text; default <code>key</code></li><li><code>STORE</code>: text; default <code>data</code></li><li><code>DATABASE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-idbKeys">
+<h4><code>IndexedDB keys in store [STORE] of [DATABASE] as JSON</code></h4>
+<p lang="ja"><code>IndexedDB [DATABASE] のストア [STORE] のキー一覧 (JSON)</code></p>
+<p>Returns the text keys in IndexedDB order as a JSON array.</p>
+<p lang="ja">文字列のキーを IndexedDB の順で JSON 配列にして返します。</p>
+<p>Reporter / opcode: <code>idbKeys</code> · <a href="#block-idbKeys">Permanent link</a></p>
+<ul><li><code>STORE</code>: text; default <code>data</code></li><li><code>DATABASE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-idbClear">
+<h4><code>IndexedDB clear store [STORE] of [DATABASE]</code></h4>
+<p lang="ja"><code>IndexedDB [DATABASE] のストア [STORE] を空にする</code></p>
+<p>Deletes every record in one store.</p>
+<p lang="ja">ストアの全レコードを削除します。</p>
+<p>Command / opcode: <code>idbClear</code> · <a href="#block-idbClear">Permanent link</a></p>
+<ul><li><code>STORE</code>: text; default <code>data</code></li><li><code>DATABASE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-idbStores">
+<h4><code>IndexedDB stores in [DATABASE] as JSON</code></h4>
+<p lang="ja"><code>IndexedDB [DATABASE] のストア一覧 (JSON)</code></p>
+<p>Returns the object store names as a JSON array, empty for a missing database.</p>
+<p lang="ja">オブジェクトストア名を JSON 配列で返します。データベースがなければ空の配列です。</p>
+<p>Reporter / opcode: <code>idbStores</code> · <a href="#block-idbStores">Permanent link</a></p>
+<ul><li><code>DATABASE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-idbDeleteDatabase">
+<h4><code>IndexedDB delete database [DATABASE]</code></h4>
+<p lang="ja"><code>IndexedDB データベース [DATABASE] を削除する</code></p>
+<p>Deletes a whole database of this site. The name is not limited to databases made by this extension.</p>
+<p lang="ja">このサイトのデータベースを丸ごと削除します。この拡張が作ったもの以外も対象になるので注意してください。</p>
+<p>Command / opcode: <code>idbDeleteDatabase</code> · <a href="#block-idbDeleteDatabase">Permanent link</a></p>
+<ul><li><code>DATABASE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<h3>Low level: files / <span lang="ja">低レベル: ファイル</span></h3>
+<article class="block-reference-entry" id="block-writeFile">
+<h4><code>write [DATA] as [FORMAT] to file [PATH] in [ROOT]</code></h4>
+<p lang="ja"><code>[ROOT] のファイル [PATH] に [DATA] を [FORMAT] として書き込む</code></p>
+<p>Replaces the file, creating it and its parent folders when missing. Use an empty PATH when ROOT is a single chosen file.</p>
+<p lang="ja">ファイルを置き換えます。ファイルや途中のフォルダーがなければ作ります。ROOT が単独のファイルなら PATH を空にします。</p>
+<p>Command / opcode: <code>writeFile</code> · <a href="#block-writeFile">Permanent link</a></p>
+<ul><li><code>DATA</code>: text; default <code>hello</code></li><li><code>FORMAT</code>: one of <code>text</code>, <code>dataURL</code>; default <code>text</code></li><li><code>PATH</code>: text; default <code>my-project/note.txt</code></li><li><code>ROOT</code>: text; default <code>opfs</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-appendFile">
+<h4><code>append [TEXT] to file [PATH] in [ROOT]</code></h4>
+<p lang="ja"><code>[ROOT] のファイル [PATH] の末尾に [TEXT] を追加する</code></p>
+<p>Adds text to the end of a file, creating it when missing.</p>
+<p lang="ja">ファイルの末尾に文字列を追加します。なければ作ります。</p>
+<p>Command / opcode: <code>appendFile</code> · <a href="#block-appendFile">Permanent link</a></p>
+<ul><li><code>TEXT</code>: text; default <code>one more line</code></li><li><code>PATH</code>: text; default <code>my-project/note.txt</code></li><li><code>ROOT</code>: text; default <code>opfs</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-readFile">
+<h4><code>file [PATH] in [ROOT] as [FORMAT]</code></h4>
+<p lang="ja"><code>[ROOT] のファイル [PATH] を [FORMAT] で読む</code></p>
+<p>Reads a file as UTF-8 text or as a data URL for binary content.</p>
+<p lang="ja">ファイルを UTF-8 の文字列、またはバイナリ用のデータ URL として読みます。</p>
+<p>Reporter / opcode: <code>readFile</code> · <a href="#block-readFile">Permanent link</a></p>
+<ul><li><code>PATH</code>: text; default <code>my-project/note.txt</code></li><li><code>ROOT</code>: text; default <code>opfs</code></li><li><code>FORMAT</code>: one of <code>text</code>, <code>dataURL</code>; default <code>text</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-pathExists">
+<h4><code>file or folder [PATH] exists in [ROOT]?</code></h4>
+<p lang="ja"><code>[ROOT] にファイルかフォルダー [PATH] がある</code></p>
+<p>Reports whether a file or folder exists.</p>
+<p lang="ja">ファイルまたはフォルダーがあるかどうかを返します。</p>
+<p>Boolean / opcode: <code>pathExists</code> · <a href="#block-pathExists">Permanent link</a></p>
+<ul><li><code>PATH</code>: text; default <code>my-project/note.txt</code></li><li><code>ROOT</code>: text; default <code>opfs</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-fileInfo">
+<h4><code>[INFO] of file [PATH] in [ROOT]</code></h4>
+<p lang="ja"><code>[ROOT] のファイル [PATH] の [INFO]</code></p>
+<p>Returns the size in bytes or the modification time in milliseconds since 1970.</p>
+<p lang="ja">サイズ（バイト）、または更新時刻（1970年からのミリ秒）を返します。</p>
+<p>Reporter / opcode: <code>fileInfo</code> · <a href="#block-fileInfo">Permanent link</a></p>
+<ul><li><code>INFO</code>: one of <code>size</code>, <code>modified</code>; default <code>size</code></li><li><code>PATH</code>: text; default <code>my-project/note.txt</code></li><li><code>ROOT</code>: text; default <code>opfs</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-listFolder">
+<h4><code>names in folder [PATH] of [ROOT] as JSON</code></h4>
+<p lang="ja"><code>[ROOT] のフォルダー [PATH] にある名前の一覧 (JSON)</code></p>
+<p>Returns sorted names as a JSON array. Folder names end with a slash. An empty PATH means the root.</p>
+<p lang="ja">名前を並べ替えて JSON 配列で返します。フォルダー名の末尾には / が付きます。PATH が空なら最上位です。</p>
+<p>Reporter / opcode: <code>listFolder</code> · <a href="#block-listFolder">Permanent link</a></p>
+<ul><li><code>PATH</code>: text; default <code>my-project</code></li><li><code>ROOT</code>: text; default <code>opfs</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-createFolder">
+<h4><code>create folder [PATH] in [ROOT]</code></h4>
+<p lang="ja"><code>[ROOT] にフォルダー [PATH] を作る</code></p>
+<p>Creates a folder and its parents.</p>
+<p lang="ja">フォルダーと途中のフォルダーを作ります。</p>
+<p>Command / opcode: <code>createFolder</code> · <a href="#block-createFolder">Permanent link</a></p>
+<ul><li><code>PATH</code>: text; default <code>my-project</code></li><li><code>ROOT</code>: text; default <code>opfs</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-deletePath">
+<h4><code>delete file or empty folder [PATH] in [ROOT]</code></h4>
+<p lang="ja"><code>[ROOT] のファイルか空のフォルダー [PATH] を削除する</code></p>
+<p>Deletes one file or an empty folder. A folder with contents is refused.</p>
+<p lang="ja">ファイルまたは空のフォルダーを1つ削除します。中身のあるフォルダーは削除しません。</p>
+<p>Command / opcode: <code>deletePath</code> · <a href="#block-deletePath">Permanent link</a></p>
+<ul><li><code>PATH</code>: text; default <code>my-project/note.txt</code></li><li><code>ROOT</code>: text; default <code>opfs</code></li></ul>
+</article>
+<h3>Low level: folders and files on this device / <span lang="ja">低レベル: 端末のフォルダーとファイル</span></h3>
+<article class="block-reference-entry" id="block-chooseFolder">
+<h4><code>ask to choose a folder as [ROOT]</code></h4>
+<p lang="ja"><code>フォルダーを選んでもらい [ROOT] とする</code></p>
+<p>Opens the folder picker and gives the chosen folder a name for the file blocks. A dialog asks for a click when the browser needs one.</p>
+<p lang="ja">フォルダーの選択画面を開き、選ばれたフォルダーに、ファイルのブロックで使う名前を付けます。ブラウザがクリックを必要とする場合は確認画面を出します。</p>
+<p>Command / opcode: <code>chooseFolder</code> · <a href="#block-chooseFolder">Permanent link</a></p>
+<ul><li><code>ROOT</code>: text; default <code>my folder</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-chooseFile">
+<h4><code>ask to choose a file to [MODE] as [ROOT] suggested name [FILENAME]</code></h4>
+<p lang="ja"><code>[MODE] ファイルを選んでもらい [ROOT] とする 候補名 [FILENAME]</code></p>
+<p>Opens a file picker and names the chosen file. The suggested name is used only for saving.</p>
+<p lang="ja">ファイルの選択画面を開き、選ばれたファイルに名前を付けます。候補名は保存用のときだけ使います。</p>
+<p>Command / opcode: <code>chooseFile</code> · <a href="#block-chooseFile">Permanent link</a></p>
+<ul><li><code>MODE</code>: one of <code>open</code>, <code>save</code>; default <code>open</code></li><li><code>ROOT</code>: text; default <code>my file</code></li><li><code>FILENAME</code>: text; default <code>save.json</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-rootIsOpen">
+<h4><code>[ROOT] is open?</code></h4>
+<p lang="ja"><code>[ROOT] が開いている</code></p>
+<p>Reports whether a chosen folder or file is available under this name.</p>
+<p lang="ja">選択したフォルダーやファイルが、この名前で使えるかどうかを返します。</p>
+<p>Boolean / opcode: <code>rootIsOpen</code> · <a href="#block-rootIsOpen">Permanent link</a></p>
+<ul><li><code>ROOT</code>: text; default <code>my folder</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-rememberRoot">
+<h4><code>remember [ROOT] for the next visit</code></h4>
+<p lang="ja"><code>[ROOT] を次回のために記憶する</code></p>
+<p>Keeps the reference, not the contents, in IndexedDB.</p>
+<p lang="ja">中身ではなく参照だけを IndexedDB に記憶します。</p>
+<p>Command / opcode: <code>rememberRoot</code> · <a href="#block-rememberRoot">Permanent link</a></p>
+<ul><li><code>ROOT</code>: text; default <code>my folder</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-restoreRoot">
+<h4><code>reopen remembered [ROOT]</code></h4>
+<p lang="ja"><code>記憶した [ROOT] を開き直す</code></p>
+<p>Reopens a remembered folder or file. The browser may ask for permission again.</p>
+<p lang="ja">記憶したフォルダーやファイルを開き直します。ブラウザが再び許可を求める場合があります。</p>
+<p>Command / opcode: <code>restoreRoot</code> · <a href="#block-restoreRoot">Permanent link</a></p>
+<ul><li><code>ROOT</code>: text; default <code>my folder</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-forgetRoot">
+<h4><code>close and forget [ROOT]</code></h4>
+<p lang="ja"><code>[ROOT] を閉じて記憶を消す</code></p>
+<p>Closes the name and deletes the remembered reference. The files are not changed.</p>
+<p lang="ja">名前を閉じ、記憶した参照を消します。ファイル自体は変わりません。</p>
+<p>Command / opcode: <code>forgetRoot</code> · <a href="#block-forgetRoot">Permanent link</a></p>
+<ul><li><code>ROOT</code>: text; default <code>my folder</code></li></ul>
+</article>
+<h3>Low level: Cache API / <span lang="ja">低レベル: Cache API</span></h3>
+<article class="block-reference-entry" id="block-cachePut">
+<h4><code>cache [CACHE] put [VALUE] at [KEY]</code></h4>
+<p lang="ja"><code>キャッシュ [CACHE] の [KEY] に [VALUE] を入れる</code></p>
+<p>Stores text in a cache.</p>
+<p lang="ja">文字列をキャッシュに入れます。</p>
+<p>Command / opcode: <code>cachePut</code> · <a href="#block-cachePut">Permanent link</a></p>
+<ul><li><code>CACHE</code>: text; default <code>my-project</code></li><li><code>VALUE</code>: text; default <code>hello</code></li><li><code>KEY</code>: text; default <code>key</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-cacheGet">
+<h4><code>cache [CACHE] value at [KEY]</code></h4>
+<p lang="ja"><code>キャッシュ [CACHE] の [KEY] の値</code></p>
+<p>Reads text, or returns empty text when missing.</p>
+<p lang="ja">文字列を読みます。なければ空文字列です。</p>
+<p>Reporter / opcode: <code>cacheGet</code> · <a href="#block-cacheGet">Permanent link</a></p>
+<ul><li><code>CACHE</code>: text; default <code>my-project</code></li><li><code>KEY</code>: text; default <code>key</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-cacheHas">
+<h4><code>cache [CACHE] has [KEY]?</code></h4>
+<p lang="ja"><code>キャッシュ [CACHE] に [KEY] がある</code></p>
+<p>Reports whether a key exists.</p>
+<p lang="ja">キーがあるかどうかを返します。</p>
+<p>Boolean / opcode: <code>cacheHas</code> · <a href="#block-cacheHas">Permanent link</a></p>
+<ul><li><code>CACHE</code>: text; default <code>my-project</code></li><li><code>KEY</code>: text; default <code>key</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-cacheDelete">
+<h4><code>cache [CACHE] delete [KEY]</code></h4>
+<p lang="ja"><code>キャッシュ [CACHE] から [KEY] を削除する</code></p>
+<p>Deletes one key.</p>
+<p lang="ja">キーを1つ削除します。</p>
+<p>Command / opcode: <code>cacheDelete</code> · <a href="#block-cacheDelete">Permanent link</a></p>
+<ul><li><code>CACHE</code>: text; default <code>my-project</code></li><li><code>KEY</code>: text; default <code>key</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-cacheKeys">
+<h4><code>cache [CACHE] keys as JSON</code></h4>
+<p lang="ja"><code>キャッシュ [CACHE] のキー一覧 (JSON)</code></p>
+<p>Returns the sorted keys written by this extension as a JSON array.</p>
+<p lang="ja">この拡張が書いたキーを並べ替えて JSON 配列で返します。</p>
+<p>Reporter / opcode: <code>cacheKeys</code> · <a href="#block-cacheKeys">Permanent link</a></p>
+<ul><li><code>CACHE</code>: text; default <code>my-project</code></li></ul>
+</article>
+<article class="block-reference-entry" id="block-cacheDrop">
+<h4><code>delete cache [CACHE]</code></h4>
+<p lang="ja"><code>キャッシュ [CACHE] を削除する</code></p>
+<p>Deletes a whole cache of this site.</p>
+<p lang="ja">このサイトのキャッシュを丸ごと削除します。</p>
+<p>Command / opcode: <code>cacheDrop</code> · <a href="#block-cacheDrop">Permanent link</a></p>
+<ul><li><code>CACHE</code>: text; default <code>my-project</code></li></ul>
+</article>
+</section>
+
+<!-- END COMPLETE BLOCK REFERENCE -->
+<!-- The shared TurboWarp Plus header. It inserts itself at the top of the
+     page in a shadow root, so it cannot disturb the styles below. -->
+<script type="module"
+        src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+</body>
+</html>

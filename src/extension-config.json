@@ -1,0 +1,11 @@
+{
+  "id": "kubohiroyabrowserstorage",
+  "slug": "browser-storage",
+  "name": "TurboWarp-Browser-Storage",
+  "description": "Save variables, lists and structured data through a storage you choose, or use browser storage APIs directly.",
+  "author": "Hiroya Kubo",
+  "license": "MPL-2.0",
+  "unsandboxed": true,
+  "docsURI": "https://kubohiroya.github.io/turbowarp-browser-storage/",
+  "blockIconURI": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTYgMTF2MjRjMCAzLjMgNi4zIDYgMTQgNnMxNC0yLjcgMTQtNlYxMXoiIGZpbGw9IiMyRjZGOEYiLz48ZWxsaXBzZSBjeD0iMjAiIGN5PSIxMSIgcng9IjE0IiByeT0iNiIgZmlsbD0iIzlBRDRFQSIvPjxwYXRoIGQ9Ik02IDE5YzAgMy4zIDYuMyA2IDE0IDZzMTQtMi43IDE0LTZNNiAyN2MwIDMuMyA2LjMgNiAxNCA2czE0LTIuNyAxNC02IiBmaWxsPSJub25lIiBzdHJva2U9IiM5QUQ0RUEiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHBhdGggZD0iTTI1IDI2aDdsMyAzaDl2MTRIMjV6IiBmaWxsPSIjRkZCRjAwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="
+}

@@ -1,0 +1,910 @@
+{
+  "formatVersion": 1,
+  "id": "kubohiroyabrowserstorage",
+  "blocks": [
+    {
+      "opcode": "apiAvailable",
+      "blockType": "BOOLEAN",
+      "arguments": [
+        {
+          "id": "API",
+          "type": "STRING",
+          "menu": "apis"
+        }
+      ]
+    },
+    {
+      "opcode": "appendFile",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "PATH",
+          "type": "STRING"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        },
+        {
+          "id": "TEXT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "cacheDelete",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "CACHE",
+          "type": "STRING"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "cacheDrop",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "CACHE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "cacheGet",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "CACHE",
+          "type": "STRING"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "cacheHas",
+      "blockType": "BOOLEAN",
+      "arguments": [
+        {
+          "id": "CACHE",
+          "type": "STRING"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "cacheKeys",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "CACHE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "cachePut",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "CACHE",
+          "type": "STRING"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "chooseFile",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "FILENAME",
+          "type": "STRING"
+        },
+        {
+          "id": "MODE",
+          "type": "STRING",
+          "menu": "pickModes"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "chooseFolder",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "createFolder",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "PATH",
+          "type": "STRING"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "deleteItem",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "deletePath",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "PATH",
+          "type": "STRING"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "deserializeData",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KIND",
+          "type": "STRING",
+          "menu": "dataKinds"
+        },
+        {
+          "id": "NAME",
+          "type": "STRING"
+        },
+        {
+          "id": "TEXT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "deserializeSnapshot",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "TEXT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "fileInfo",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "INFO",
+          "type": "STRING",
+          "menu": "fileInfos"
+        },
+        {
+          "id": "PATH",
+          "type": "STRING"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "forgetRoot",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "hasItem",
+      "blockType": "BOOLEAN",
+      "arguments": [
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "idbClear",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        },
+        {
+          "id": "STORE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "idbCreateStore",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        },
+        {
+          "id": "STORE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "idbDelete",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "STORE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "idbDeleteDatabase",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "idbGet",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "STORE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "idbHas",
+      "blockType": "BOOLEAN",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "STORE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "idbKeys",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        },
+        {
+          "id": "STORE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "idbPut",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "STORE",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "idbStores",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "isPersistent",
+      "blockType": "BOOLEAN",
+      "arguments": []
+    },
+    {
+      "opcode": "lastError",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "PART",
+          "type": "STRING",
+          "menu": "errorParts"
+        }
+      ]
+    },
+    {
+      "opcode": "listFolder",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "PATH",
+          "type": "STRING"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "listItems",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "loadData",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "KIND",
+          "type": "STRING",
+          "menu": "dataKinds"
+        },
+        {
+          "id": "NAME",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "loadSnapshot",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "loadValue",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "pathExists",
+      "blockType": "BOOLEAN",
+      "arguments": [
+        {
+          "id": "PATH",
+          "type": "STRING"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "readFile",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "FORMAT",
+          "type": "STRING",
+          "menu": "fileFormats"
+        },
+        {
+          "id": "PATH",
+          "type": "STRING"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "rememberRoot",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "requestPersistence",
+      "blockType": "COMMAND",
+      "arguments": []
+    },
+    {
+      "opcode": "restoreRoot",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "rootIsOpen",
+      "blockType": "BOOLEAN",
+      "arguments": [
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "saveData",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "KIND",
+          "type": "STRING",
+          "menu": "dataKinds"
+        },
+        {
+          "id": "NAME",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "saveSnapshot",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "SCOPE",
+          "type": "STRING",
+          "menu": "scopes"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "saveValue",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "serializeData",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "KIND",
+          "type": "STRING",
+          "menu": "dataKinds"
+        },
+        {
+          "id": "NAME",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "serializeSnapshot",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "SCOPE",
+          "type": "STRING",
+          "menu": "scopes"
+        }
+      ]
+    },
+    {
+      "opcode": "setFormat",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "FORMAT",
+          "type": "STRING",
+          "menu": "formats"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "skippedEntries",
+      "blockType": "REPORTER",
+      "arguments": []
+    },
+    {
+      "opcode": "storageEstimate",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "MEASURE",
+          "type": "STRING",
+          "menu": "measures"
+        }
+      ]
+    },
+    {
+      "opcode": "storageSettings",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "useCache",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "CACHE",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "useFolder",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "PATH",
+          "type": "STRING"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "useIndexedDb",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "DATABASE",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        },
+        {
+          "id": "STORE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "useWebStorage",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "AREA",
+          "type": "STRING",
+          "menu": "webAreas"
+        },
+        {
+          "id": "PREFIX",
+          "type": "STRING"
+        },
+        {
+          "id": "STORAGE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "webClear",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "AREA",
+          "type": "STRING",
+          "menu": "webAreas"
+        },
+        {
+          "id": "PREFIX",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "webGet",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "AREA",
+          "type": "STRING",
+          "menu": "webAreas"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "webHas",
+      "blockType": "BOOLEAN",
+      "arguments": [
+        {
+          "id": "AREA",
+          "type": "STRING",
+          "menu": "webAreas"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "webKeys",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "AREA",
+          "type": "STRING",
+          "menu": "webAreas"
+        },
+        {
+          "id": "PREFIX",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "webRemove",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "AREA",
+          "type": "STRING",
+          "menu": "webAreas"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "webSet",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "AREA",
+          "type": "STRING",
+          "menu": "webAreas"
+        },
+        {
+          "id": "KEY",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "writeFile",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "DATA",
+          "type": "STRING"
+        },
+        {
+          "id": "FORMAT",
+          "type": "STRING",
+          "menu": "fileFormats"
+        },
+        {
+          "id": "PATH",
+          "type": "STRING"
+        },
+        {
+          "id": "ROOT",
+          "type": "STRING"
+        }
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "id": "apis",
+      "acceptReporters": true
+    },
+    {
+      "id": "dataKinds",
+      "acceptReporters": true
+    },
+    {
+      "id": "errorParts",
+      "acceptReporters": true
+    },
+    {
+      "id": "fileFormats",
+      "acceptReporters": true
+    },
+    {
+      "id": "fileInfos",
+      "acceptReporters": true
+    },
+    {
+      "id": "formats",
+      "acceptReporters": true
+    },
+    {
+      "id": "measures",
+      "acceptReporters": true
+    },
+    {
+      "id": "pickModes",
+      "acceptReporters": true
+    },
+    {
+      "id": "scopes",
+      "acceptReporters": true
+    },
+    {
+      "id": "webAreas",
+      "acceptReporters": true
+    }
+  ]
+}

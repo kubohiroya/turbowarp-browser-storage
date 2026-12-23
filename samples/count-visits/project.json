@@ -1,0 +1,321 @@
+{
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "variables": {
+        "visits": [
+          "Visits",
+          0
+        ],
+        "saveError": [
+          "Save error",
+          ""
+        ]
+      },
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "flag": {
+          "opcode": "event_whenflagclicked",
+          "next": "setup",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "setup": {
+          "opcode": "kubohiroyabrowserstorage_useIndexedDb",
+          "next": "reset",
+          "parent": "flag",
+          "inputs": {
+            "STORAGE": [
+              1,
+              [
+                10,
+                "save data"
+              ]
+            ],
+            "DATABASE": [
+              1,
+              [
+                10,
+                "browser-storage-sample"
+              ]
+            ],
+            "STORE": [
+              1,
+              [
+                10,
+                "data"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "reset": {
+          "opcode": "data_setvariableto",
+          "next": "load",
+          "parent": "setup",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Visits",
+              "visits"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "load-dataKinds": {
+          "opcode": "kubohiroyabrowserstorage_menu_dataKinds",
+          "next": null,
+          "parent": "load",
+          "inputs": {},
+          "fields": {
+            "dataKinds": [
+              "variable",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "load": {
+          "opcode": "kubohiroyabrowserstorage_loadData",
+          "next": "change",
+          "parent": "reset",
+          "inputs": {
+            "KIND": [
+              1,
+              "load-dataKinds"
+            ],
+            "NAME": [
+              1,
+              [
+                10,
+                "Visits"
+              ]
+            ],
+            "STORAGE": [
+              1,
+              [
+                10,
+                "save data"
+              ]
+            ],
+            "KEY": [
+              1,
+              [
+                10,
+                "visits"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "save-dataKinds": {
+          "opcode": "kubohiroyabrowserstorage_menu_dataKinds",
+          "next": null,
+          "parent": "save",
+          "inputs": {},
+          "fields": {
+            "dataKinds": [
+              "variable",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "save": {
+          "opcode": "kubohiroyabrowserstorage_saveData",
+          "next": "error",
+          "parent": "change",
+          "inputs": {
+            "KIND": [
+              1,
+              "save-dataKinds"
+            ],
+            "NAME": [
+              1,
+              [
+                10,
+                "Visits"
+              ]
+            ],
+            "STORAGE": [
+              1,
+              [
+                10,
+                "save data"
+              ]
+            ],
+            "KEY": [
+              1,
+              [
+                10,
+                "visits"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "change": {
+          "opcode": "data_changevariableby",
+          "next": "save",
+          "parent": "load",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Visits",
+              "visits"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "error": {
+          "opcode": "data_setvariableto",
+          "next": null,
+          "parent": "save",
+          "inputs": {
+            "VALUE": [
+              3,
+              "code",
+              [
+                10,
+                ""
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Save error",
+              "saveError"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "code-errorParts": {
+          "opcode": "kubohiroyabrowserstorage_menu_errorParts",
+          "next": null,
+          "parent": "code",
+          "inputs": {},
+          "fields": {
+            "errorParts": [
+              "code",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "code": {
+          "opcode": "kubohiroyabrowserstorage_lastError",
+          "next": null,
+          "parent": "error",
+          "inputs": {
+            "PART": [
+              1,
+              "code-errorParts"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "",
+          "name": "Instructions",
+          "bitmapResolution": 1,
+          "md5ext": "backdrop.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 0,
+      "tempo": 60,
+      "videoTransparency": 50,
+      "videoState": "off",
+      "textToSpeechLanguage": null
+    }
+  ],
+  "monitors": [
+    {
+      "id": "visits",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "Visits"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 32,
+      "y": 168,
+      "visible": true,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    },
+    {
+      "id": "saveError",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "Save error"
+      },
+      "spriteName": null,
+      "value": "",
+      "width": 0,
+      "height": 0,
+      "x": 32,
+      "y": 200,
+      "visible": true,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    }
+  ],
+  "extensions": [],
+  "meta": {
+    "semver": "3.0.0",
+    "vm": "0.2.0",
+    "agent": "TurboWarp Plus sample projects"
+  }
+}
