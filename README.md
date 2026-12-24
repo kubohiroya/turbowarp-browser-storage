@@ -47,7 +47,7 @@ Download [`dist/browser-storage.js`](dist/browser-storage.js?raw=1), open **Exte
 As a version-pinned package:
 
 ```bash
-pnpm add --save-exact @kubohiroya/turbowarp-browser-storage@0.1.0
+pnpm add --save-exact @kubohiroya/turbowarp-browser-storage@0.1.1
 ```
 
 ## Important behavior

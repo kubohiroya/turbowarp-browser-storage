@@ -47,7 +47,7 @@
 版を固定してパッケージとして使う場合:
 
 ```bash
-pnpm add --save-exact @kubohiroya/turbowarp-browser-storage@0.1.0
+pnpm add --save-exact @kubohiroya/turbowarp-browser-storage@0.1.1
 ```
 
 ## 重要な動作

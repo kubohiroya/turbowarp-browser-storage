@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-browser-storage",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "TurboWarp blocks that save variables, lists and structured data through a selectable browser storage API, with direct blocks for each API.",
   "author": {
     "name": "Hiroya Kubo",
