@@ -1,7 +1,8 @@
 name: Release
 
-# The family's standard release: a pushed v<version> tag is checked, packed, attached to the
-# GitHub Release and published to npm through trusted publishing (OIDC). No npm token is stored.
+# A push to main whose package.json version is not on npm yet is checked, packed, tagged
+# v<version>, attached to the GitHub Release and published to npm through trusted publishing
+# (OIDC). Pushing the tag by hand still works. No npm token is stored.
 #
 # npmjs.com side (package Settings -> Trusted publisher) must name:
 #   Organization or user  kubohiroya
@@ -10,19 +11,49 @@ name: Release
 #   Environment           (empty)
 on:
   push:
+    branches: [main]
     tags:
       - "v*"
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Look for the package version on npm
+        id: version
+        run: |
+          set -euo pipefail
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          release=true
+          if [ "$GITHUB_REF_TYPE" = branch ]; then
+            # Only a clear 404 means unpublished; an unreachable registry must not start a release.
+            status="$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${name/\//%2f}/$version")"
+            case "$status" in
+              200) release=false ;;
+              404) ;;
+              *) echo "::error::npm answered $status for $name@$version."; exit 1 ;;
+            esac
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "$name@$version: release=$release" >> "$GITHUB_STEP_SUMMARY"
+
   release:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    permissions:
+      contents: write
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -37,13 +68,14 @@ jobs:
         # "OIDC permission denied".
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
-      - name: Check the tag names the package version
+      - name: Name the release tag
         run: |
-          version="$(node -p "require('./package.json').version")"
-          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not name package.json version $version."
+          tag="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not name package.json version ${tag#v}."
             exit 1
           fi
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
       - name: Pack the npm archive
         id: pack
         run: |
@@ -53,6 +85,19 @@ jobs:
           echo "file=$RUNNER_TEMP/npm/$file" >> "$GITHUB_OUTPUT"
       - name: Create ZIP archive
         run: pnpm run release:archive
+      - name: Tag the checked commit
+        # A tag pushed with the workflow's own token does not start this workflow again.
+        # An existing tag is never moved.
+        run: |
+          set -euo pipefail
+          tagged="$(git ls-remote origin "refs/tags/$RELEASE_TAG" "refs/tags/$RELEASE_TAG^{}" | tail -n 1 | cut -f1)"
+          if [ -z "$tagged" ]; then
+            git tag "$RELEASE_TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$RELEASE_TAG"
+          elif [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::$RELEASE_TAG already names $tagged, not $GITHUB_SHA."
+            exit 1
+          fi
       - name: Attach to the GitHub Release
         # An attachment that already exists must be byte-identical: a release driver may have
         # uploaded its locally verified archive first, and a differing CI build stops here,
@@ -62,7 +107,7 @@ jobs:
           NPM_ARCHIVE: ${{ steps.pack.outputs.file }}
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
+          tag="$RELEASE_TAG"
           name="$(node -p "require('./package.json').name")"
           version="$(node -p "require('./package.json').version")"
           if ! gh release view "$tag" > /dev/null 2>&1; then
