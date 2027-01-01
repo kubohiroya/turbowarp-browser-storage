@@ -43,9 +43,6 @@
     "tsconfig.module.json",
     "pnpm-workspace.yaml",
     "samples/",
-    "scripts/build-samples.mjs",
-    "scripts/prepare-pages.mjs",
-    "scripts/verify-samples.mjs",
     "scripts/check-distribution.ts",
     "scripts/distribution-artifacts.ts",
     "scripts/prepare-release.ts"
@@ -81,13 +78,14 @@
     "release:archive": "node scripts/prepare-release.ts",
     "check:module": "node scripts/check-bundle-module.ts",
     "check:dist": "pnpm run build && node scripts/check-dist.ts",
-    "samples:build": "node scripts/build-samples.mjs",
-    "samples:check": "node scripts/build-samples.mjs --check && node --test scripts/verify-samples.mjs",
-    "pages:build": "node scripts/prepare-pages.mjs"
+    "samples:build": "turbowarp-extension-tools samples build",
+    "samples:check": "turbowarp-extension-tools samples check",
+    "pages:build": "turbowarp-extension-tools pages"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@kubohiroya/turbowarp-extension-manifest": "^0.10.2",
+    "@kubohiroya/turbowarp-extension-tools": "^0.1.2",
     "@kubohiroya/vite-plugin-turbowarp-extension": "^1.0.2",
     "@types/node": "^24.19.2",
     "eslint": "^9.39.5",
