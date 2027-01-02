@@ -71,7 +71,7 @@
     "test": "vitest run",
     "docs": "node scripts/generate-readme.ts",
     "docs:check": "pnpm run docs && git diff --exit-code -- README.md README.ja.md docs/index.html",
-    "repo:check": "node scripts/check-repo.ts",
+    "repo:check": "turbowarp-extension-tools repo check",
     "pack:check": "npm pack --dry-run --ignore-scripts",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run docs:check && pnpm run check:dist && pnpm run check:module && pnpm run check:distribution && pnpm run repo:check && pnpm run pack:check && pnpm run samples:check",
     "check:distribution": "node scripts/check-distribution.ts",
@@ -85,7 +85,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@kubohiroya/turbowarp-extension-manifest": "^0.10.2",
-    "@kubohiroya/turbowarp-extension-tools": "^0.1.2",
+    "@kubohiroya/turbowarp-extension-tools": "^0.2.0",
     "@kubohiroya/vite-plugin-turbowarp-extension": "^1.0.2",
     "@types/node": "^24.19.2",
     "eslint": "^9.39.5",
